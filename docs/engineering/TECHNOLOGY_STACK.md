@@ -1,0 +1,56 @@
+# Proposed Technology Stack
+
+**Status:** Proposed, not installed. Version choices will be evaluated during implementation.
+
+## Stack
+
+| Area | Proposed choice | Responsibility | Overlap/selection rationale |
+|---|---|---|---|
+| Frontend | React, Vite, TypeScript | Browser UI | Vite provides focused SPA tooling; React ecosystem matches requested UX |
+| Styling | Tailwind CSS, shadcn/ui | Responsive visual system | shadcn components use local source patterns; Tailwind provides composition |
+| State | TanStack Query plus local component state; optional Redux Toolkit if justified | Server cache and client state | Avoid maintaining two global state systems without a demonstrated need |
+| Workflow UI | Simple read-only graph first; React Flow in Phase 19 if needed | MVP visualization; later advanced DAG editing | Not required for predefined MVP workflows |
+| Forms | React Hook Form, Zod | Typed forms and validation | Zod shares schema discipline with API contracts |
+| API | Node.js, Express, TypeScript | REST/OpenAPI/SSE | Familiar modular backend and ecosystem |
+| AI runtime | Optional Python, FastAPI, Pydantic | Isolated inference only when a model dependency or boundary justifies it | Start with the smallest local/mock adapter; a separate service is not an MVP prerequisite |
+| Local AI | Ollama | Optional model runtime | Useful discovery/local CPU/GPU abstraction; heavy models remain optional |
+| Agent orchestration | Optional LangGraph | Stateful agents only when justified | Typed simple workflows preferred initially |
+| Database | PostgreSQL, Prisma | Relational state and migrations | PostgreSQL fits ownership/transaction/query needs |
+| Optional vectors | pgvector | Workspace RAG only | Avoid separate vector service without demonstrated need |
+| Queue | Redis, BullMQ | Durable background jobs | Redis serves queue/cache needs; BullMQ provides retries/progress |
+| Media | FFmpeg, FFprobe, Sharp | Deterministic processing | FFmpeg for A/V, FFprobe for metadata, Sharp for images |
+| Audio/AI | Kokoro TTS, Faster-Whisper | Optional voice/STT | Specialized local capability adapters |
+| Removal | rembg | Optional background removal | CPU-capable adapter with model/profile constraints |
+| Animation | Motion Canvas | Declarative programmatic animation | Better for scoped timeline rendering than arbitrary scripts |
+| Generative media | ComfyUI/Stable Diffusion/adapters | Optional heavy generation | Docker/profile and hardware-gated integrations |
+| Storage | Filesystem/S3 abstraction | Local or object storage | Preserve provider-independent storage interface |
+| Testing | Jest, Supertest, Pytest, RTL, Playwright | Unit/API/Python/UI/E2E | Different languages/layers require matching tools |
+| DevOps | Docker, Compose, GitHub Actions | Packaging and automation | Local optional profiles and CI |
+| Quality | ESLint, Prettier, Husky, lint-staged | Consistency | Standardize during Phase 2 |
+| Observability | OpenTelemetry; optional Prometheus/Grafana | Tracing/metrics | Add Prometheus/Grafana only after metrics stabilize |
+
+## Frontend Experience
+
+The interface is built incrementally with each release: initial usable project/asset and media screens in V0.1–V0.2; plan preview/edit/approve, read-only predefined-workflow visualization, provider/cost/privacy controls, SSE progress, retry/cancel, and execution inspector by V0.3. Advanced drag-and-drop DAG editing, themes and broader accessibility polish are later Phase 19 work. React Flow is not required for the MVP.
+
+Wireframe concepts:
+
+```text
+┌ Sidebar ──────┐  ┌ AI Studio / Project ──────────────────┐
+│ Dashboard      │  │ Prompt ................................ │
+│ Projects       │  │ [Uploads] [Mode] [Cost] [Privacy]       │
+│ AI Studio      │  ├ Execution Plan ── Preview / Edit ─────┤
+│ Studios        │  │ Step graph • estimate • approval        │
+│ Workflow       │  ├ Progress / Assets / Inspector ────────┤
+└────────────────┘  └────────────────────────────────────────┘
+```
+
+No frontend components or screenshots are created in Phase 0.
+
+## Overlaps
+
+Redux Toolkit and TanStack Query may overlap for a small client: select one only if the implemented state needs justify both; prefer TanStack Query plus local component state for the initial MVP. Express and optional Python/FastAPI have different boundaries when both are justified: Node owns auth/API/jobs, Python owns model-specific inference adapters. Redis and BullMQ are infrastructure and queue library respectively. PostgreSQL is authoritative; pgvector is an optional derived index.
+
+## No Additional Frameworks
+
+Do not add orchestration frameworks, separate API gateways, Kubernetes, dedicated vector databases, or distributed workflow systems until a measured requirement justifies the operational cost.

@@ -1,0 +1,28 @@
+# Completed Tasks — Phase 0
+
+- [x] Phase 0 — Product planning and architecture documentation completed.
+- [x] Phase 0.1 — Independent architecture audit completed.
+- [x] Phase 0.2 — Targeted architectural corrections completed.
+- [x] Project owner approved Phase 0 and accepted the architectural baseline.
+- [x] Inspected repository and existing `.nvmrc`.
+- [x] Preserved existing files and avoided implementation changes.
+- [x] Created public `README.md` and security policy.
+- [x] Created product requirements, feature catalog, user stories, and roadmap.
+- [x] Created system, database, AI, plugin, workflow, and security architecture documents.
+- [x] Created prompt, cost, agent, MCP, RAG, evaluation, and AI usage documents.
+- [x] Created technology, testing, observability, and development documents.
+- [x] Created five proposed ADRs.
+- [x] Validated all required files exist and relative Markdown links resolve.
+- [x] Confirmed prohibited implementation artifacts are absent.
+- [x] Confirmed no Git commit was created.
+- [x] Reconciled MVP scope, release phases, basic audio-track processing, and deferred dynamic DAG/advanced editing boundaries.
+- [x] Documented external inference consent as a pre-transmission gate separate from plan execution approval.
+- [x] Documented PostgreSQL transactional outbox, at-least-once delivery, safe retries, leases, reconciliation, and uncertain provider outcomes.
+- [x] Documented API/error/health/shutdown/connection-pool/SSE contracts and Node/Python contract tests.
+- [x] Documented proposed media compatibility defaults, measurable validation checks, and worker security test criteria.
+- [x] Corrected prompt intent-preservation example; added cost-benefit and evaluation requirements.
+- [x] Added local backup/restore guidance, deterministic-service-first agent guidance, and incremental release demonstrations.
+- [x] Updated progress status to Phase 0 completed and approved; next planned phase is Phase 1 using GitHub Copilot in VS Code as the primary development assistant.
+- [x] Relative Markdown link targets checked locally after edits.
+- [x] Updated Mermaid diagrams statically inspected; parser validation and actual rendering were not performed.
+- [x] Preserved the distinction between approved architectural direction and unimplemented/unvalidated application functionality.
