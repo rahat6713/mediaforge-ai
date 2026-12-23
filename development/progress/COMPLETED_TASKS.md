@@ -47,3 +47,25 @@
 - [x] MediaForge Reviewer completed an independent read-only pre-commit review and reported read-only restrictions when implementation was requested.
 - [x] Final Phase 1 documentation corrections resolved the independent review's blocking findings.
 - [x] Repository owner accepted and completed Phase 1 — AI-Assisted Development Foundation.
+
+# Completed Tasks — Phase 2.1
+
+- [x] Added root pnpm workspace and Turborepo orchestration configuration.
+- [x] Added pnpm-lock.yaml using pnpm 10.34.10.
+- [x] Added Turborepo 2.11.17 as the only local development dependency.
+- [x] Added repository ignore rules for dependencies, caches, build/coverage outputs, logs, temporary files, environment secrets, and operating-system artifacts.
+- [x] Verified the package manifest, frozen lockfile installation, Turborepo executable, and accepted task-graph dry run.
+- [x] Verified an empty application workspace: no packages or application tasks were fabricated.
+- [x] Re-ran existing security hook regression tests; all 68 tests passed.
+
+# Completed Tasks — Phase 2.2
+
+- [x] Added the private `@mediaforge/tooling` workspace package for shared development configuration.
+- [x] Added reusable strict TypeScript base and Node.js configurations.
+- [x] Added modern ESLint flat configuration for JavaScript and TypeScript with Node-specific globals.
+- [x] Added shared Prettier configuration and scoped formatting exclusions.
+- [x] Added root formatting, formatting-check, and repository-level lint commands.
+- [x] Added Turborepo lint inputs for configuration-cache invalidation.
+- [x] Installed TypeScript 5.9.3, ESLint 10.17.0, Prettier 3.10.3, Turborepo 2.11.17, and compatible TypeScript ESLint integration.
+- [x] Verified frozen installation, repository lint, scoped formatting, and isolated positive/negative TypeScript, ESLint, and Prettier fixtures.
+- [x] Re-ran existing security hook regression tests; all 68 tests passed.

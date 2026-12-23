@@ -1,0 +1,24 @@
+{
+  "name": "@mediaforge/tooling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared MediaForge TypeScript, ESLint, and Prettier configuration",
+  "type": "module",
+  "exports": {
+    "./typescript/base": "./typescript/base.json",
+    "./typescript/node": "./typescript/node.json",
+    "./eslint": "./eslint.config.mjs",
+    "./prettier": "./prettier.config.mjs"
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

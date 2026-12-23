@@ -2,7 +2,7 @@
 
 MediaForge AI is a planned local-first, AI-powered multimedia creation and workflow orchestration platform. It combines traditional media tools, optional local AI models, and optionally connected external AI providers behind provider-independent interfaces.
 
-> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted; application functionality has not yet been implemented. Phase 2 — Monorepo and Application Infrastructure is the next planned development phase and has not started.
+> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified; application functionality has not yet been implemented.
 
 ## Vision
 
@@ -52,7 +52,17 @@ These are proposed choices. They are not installed dependencies or implementatio
 
 ## Development Phases
 
-Phase 0 — Product Planning and Architecture is complete and owner-approved. Phase 1 — AI-Assisted Development Foundation using GitHub Copilot is completed and owner-accepted. It includes repository instructions, scoped documentation guidance, reusable skills, a read-only reviewer agent, development automation, and MCP configuration. It does not implement application functionality. Phase 2 — Monorepo and Application Infrastructure is next and has not started. Later phases cover media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
+Phase 0 — Product Planning and Architecture is complete and owner-approved. Phase 1 — AI-Assisted Development Foundation using GitHub Copilot is completed and owner-accepted. It includes repository instructions, scoped documentation guidance, reusable skills, a read-only reviewer agent, development automation, and MCP configuration. It does not implement application functionality. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared development tooling configuration are implemented and verified. Application services and packages have not yet been created. Phase 2.3 — backend application implementation is the proposed next section. Later phases cover media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
+
+## Development Tooling
+
+Use the repository root for workspace-wide commands:
+
+- `pnpm lint` checks JavaScript and TypeScript with the shared ESLint flat configuration.
+- `pnpm format:check` verifies scoped source and configuration formatting.
+- `pnpm format` formats the same scoped paths.
+- `pnpm typecheck`, `pnpm build`, and `pnpm test` delegate to Turborepo and intentionally have no application tasks until application packages exist.
+- `pnpm security:test` runs the existing security-hook regression suite independently.
 
 ## Hardware Assumptions
 

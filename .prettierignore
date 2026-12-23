@@ -1,0 +1,6 @@
+README.md
+SECURITY.md
+.github/**
+docs/**
+development/**
+scripts/hooks/**
