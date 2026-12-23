@@ -53,4 +53,4 @@ Hooks emit structured event names, workflow/step IDs, duration, outcome, and red
 
 ## Distinction from Development Hooks
 
-Git hooks and VS Code/Copilot configuration are development workflows and belong to later phases. They do not execute AI provider calls inside the product or MCP runtime. Phase 0 does not create active Copilot instructions, agents, skills, or MCP configurations.
+Git hooks and VS Code/Copilot configuration are development workflows and remain separate from application runtime AI. Phase 1 implemented repository instructions, Agent Skills, a read-only reviewer agent, a preToolUse development security guard, and MCP configuration; these controls do not execute AI provider calls inside the product or MCP runtime. Development hooks are defence-in-depth and do not replace editor permissions or operating-system protections.

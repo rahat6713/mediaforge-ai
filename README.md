@@ -2,7 +2,7 @@
 
 MediaForge AI is a planned local-first, AI-powered multimedia creation and workflow orchestration platform. It combines traditional media tools, optional local AI models, and optionally connected external AI providers behind provider-independent interfaces.
 
-> **Project status:** Phase 0 — Product Planning and Architecture is completed and approved. The architectural baseline is accepted; application functionality has not yet been implemented.
+> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted; application functionality has not yet been implemented. Phase 2 — Monorepo and Application Infrastructure is the next planned development phase and has not started.
 
 ## Vision
 
@@ -52,7 +52,7 @@ These are proposed choices. They are not installed dependencies or implementatio
 
 ## Development Phases
 
-Phase 0 — Product Planning and Architecture is complete and approved. The next planned phase is **Phase 1 — AI-Assisted Development Foundation using GitHub Copilot**. Phase 1 has not started. Later phases cover infrastructure, media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
+Phase 0 — Product Planning and Architecture is complete and owner-approved. Phase 1 — AI-Assisted Development Foundation using GitHub Copilot is completed and owner-accepted. It includes repository instructions, scoped documentation guidance, reusable skills, a read-only reviewer agent, development automation, and MCP configuration. It does not implement application functionality. Phase 2 — Monorepo and Application Infrastructure is next and has not started. Later phases cover media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
 
 ## Hardware Assumptions
 
@@ -60,7 +60,7 @@ The reference development environment is CPU-only and must gracefully handle lim
 
 ## Contributing
 
-The approved baseline describes intended architecture and roadmap direction; it does not mean planned features have been implemented or runtime-validated. Application functionality has not yet been implemented. GitHub Copilot in VS Code is the planned primary development assistant for Phase 1. Follow [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md) when work proceeds through the planned phases.
+The approved baseline describes intended architecture and roadmap direction; it does not mean planned features have been implemented or runtime-validated. Application functionality has not yet been implemented. GitHub Copilot in VS Code is currently used for repository development through the implemented Phase 1 instructions and Agent Skills. This development tooling is distinct from the application functionality planned in later phases. Follow [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md) when work proceeds through the planned phases.
 
 ## License
 

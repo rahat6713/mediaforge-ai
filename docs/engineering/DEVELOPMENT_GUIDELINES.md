@@ -19,7 +19,7 @@ Use explicit state transitions, idempotency keys, bounded retries, cancellation 
 
 ## AI-Assisted Development
 
-GitHub Copilot is planned as the primary development assistant. Future environment may include `.github/copilot-instructions.md`, `AGENTS.md`, path instructions, prompt files, custom agents/skills, and MCP development integrations. Phase 0 must not create active Copilot instructions or hooks.
+GitHub Copilot in VS Code is the primary development assistant for the implemented Phase 1 foundation. The repository now includes `.github/copilot-instructions.md`, `AGENTS.md`, scoped documentation instructions, manually invoked Agent Skills, a read-only reviewer agent, a preToolUse security guard, and MCP development integrations. These development controls are separate from application runtime features and require manual review.
 
 When implementation starts:
 

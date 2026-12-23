@@ -1,9 +1,9 @@
 # Current State
 
 **Repository:** mediaforge-ai  
-**Phase:** 0 — Product Planning and Architecture  
-**Status:** Completed and approved; architectural baseline accepted by project owner
-**Next planned phase:** Phase 1 — AI-Assisted Development Foundation using GitHub Copilot
+**Phase:** 1 — AI-Assisted Development Foundation
+**Status:** Phase 1 completed and owner-accepted
+**Next application phase:** Phase 2 — Monorepo and Application Infrastructure — not started
 
 ## Completed
 
@@ -16,14 +16,23 @@
 - Phase 0.1 independent architecture audit completed.
 - Phase 0.2 targeted architectural corrections completed.
 - Project owner approved the Phase 0 architectural baseline.
+- Repository-wide Copilot instructions and `AGENTS.md` are implemented.
+- Scoped documentation instructions and six reusable Agent Skills are present.
+- The read-only MediaForge Reviewer custom agent is implemented.
+- A preToolUse security guard and focused automated tests are implemented.
+- Three legacy implementation prompts were migrated to manually invoked skills.
+- Six repository Agent Skills are present, and four legacy prompt files were retired after verified external backup.
+- GitHub and Context7 MCP configurations were validated structurally.
 
 ## Not Implemented
 
-No application source, package manifests, dependencies, database schemas/migrations, Docker infrastructure, environment files, provider configuration, models, services, project-owned active automation hooks, CI workflows, or commits. Ignored local editor runtime artifacts are not project configuration and were left untouched.
+No application source, package manifests, application dependencies, database schemas/migrations, Docker infrastructure, environment files, provider configuration, models, services, application runtime automation, or CI workflows. Phase 1 development tooling and executable security scripts are implemented separately and have 68 passing automated security tests.
+
+The repository has one active permanent preToolUse security-hook command. Ignored local editor runtime artifacts are not project configuration and were left untouched.
 
 ## Approved Direction vs. Implementation
 
-Approval accepts the documented architectural direction and roadmap, not application functionality. No runtime behavior or feature is implemented or validated. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
+Approval of the Phase 0 architectural baseline accepts the documented architectural direction and roadmap, not application functionality. Development tooling and security hook behavior are implemented and partly tested under the Phase 1 scope; application runtime behavior remains unimplemented and unvalidated. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
 
 ## Validation
 
@@ -31,5 +40,10 @@ Approval accepts the documented architectural direction and roadmap, not applica
 - Relative Markdown link targets resolve within the repository (local read-only check after Phase 0.2 edits).
 - Package manifests, environment files, Prisma schemas, Docker files, Compose files, and CI workflows were not created.
 - Updated Mermaid diagrams received static inspection only; no Mermaid parser or visual renderer was available/run.
-- Owner approval of the architectural baseline is recorded; Mermaid parser/rendering, hardware-specific AI benchmarking, media compatibility/synchronization testing, and implementation/runtime validation remain outstanding.
-- Phase 1 has not started. GitHub Copilot in VS Code is the planned primary development assistant for Phase 1.
+- Owner approval of the architectural baseline is recorded.
+- Permanent single-hook runtime enforcement passed: an actual protected synthetic file creation was denied through the Copilot editor with the exact denial "Denied by preToolUse hook: Access to protected sensitive files is restricted."; the synthetic target remained absent and the Git inventory remained unchanged.
+- Diagnostic hook registration was removed, and the permanent hook configuration contains exactly one active preToolUse command.
+- A post-retirement generate-tests skill invocation was recognized and reported its repository SKILL.md source. The MediaForge Reviewer completed an independent pre-commit review and reported read-only restrictions when implementation was requested.
+- The independent review's blocking documentation findings were resolved in the final documentation correction.
+- Mermaid parser/rendering, hardware-specific AI benchmarking, media compatibility/synchronization testing, application implementation/runtime validation, and complete post-retirement verification of all six skills remain deferred improvements, not Phase 1 completion blockers.
+- Phase 1 is completed and owner-accepted. Phase 2 — Monorepo and Application Infrastructure — is the next planned development phase and has not started.

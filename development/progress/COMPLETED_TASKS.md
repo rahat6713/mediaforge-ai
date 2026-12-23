@@ -22,7 +22,28 @@
 - [x] Documented proposed media compatibility defaults, measurable validation checks, and worker security test criteria.
 - [x] Corrected prompt intent-preservation example; added cost-benefit and evaluation requirements.
 - [x] Added local backup/restore guidance, deterministic-service-first agent guidance, and incremental release demonstrations.
-- [x] Updated progress status to Phase 0 completed and approved; next planned phase is Phase 1 using GitHub Copilot in VS Code as the primary development assistant.
+- [x] Updated progress status to Phase 0 completed and approved; established GitHub Copilot in VS Code as the development assistant for the Phase 1 foundation.
 - [x] Relative Markdown link targets checked locally after edits.
 - [x] Updated Mermaid diagrams statically inspected; parser validation and actual rendering were not performed.
 - [x] Preserved the distinction between approved architectural direction and unimplemented/unvalidated application functionality.
+
+# Completed Tasks — Phase 1
+
+- [x] Added repository-wide Copilot instructions and root `AGENTS.md`.
+- [x] Added scoped documentation instructions with matching repository-relative applicability.
+- [x] Added six reusable Agent Skills: architecture review, change review, documentation synchronization, feature implementation, bug fixing, and test generation.
+- [x] Configured the implementation, bug-fix, and test-generation skills for manual invocation.
+- [x] Added the read-only MediaForge Reviewer custom agent and documented owner-supplied Git evidence requirements.
+- [x] Implemented a preToolUse security guard and diagnostic inspector scripts.
+- [x] Registered exactly one active preToolUse command through `.github/hooks/security-guard.json`.
+- [x] Ran four hook syntax checks and the combined hook test suite; all 68 tests passed.
+- [x] Preserved runtime evidence distinctions: an ordinary patch succeeded, a protected synthetic patch was denied, the synthetic target was not created, and the temporary diagnostic hook plus guard were later reduced to the permanent single guard.
+- [x] Configured GitHub MCP in read-only mode with secure prompt input and Context7 MCP access.
+- [x] Owner-reported GitHub repository access, commit and file-content retrieval, and Context7 retrieval succeeded after environment upgrade.
+- [x] Owner-reported GitHub and Context7 use in the same session succeeded.
+- [x] Synchronized project status documentation for the implemented Phase 1 tooling without claiming application implementation.
+- [x] Permanent single-hook runtime enforcement verification passed: an actual protected synthetic file creation was denied by the Copilot editor with "Denied by preToolUse hook: Access to protected sensitive files is restricted."; the synthetic target remained absent and the Git inventory remained unchanged.
+- [x] Post-retirement generate-tests skill invocation was recognized and reported its repository SKILL.md source.
+- [x] MediaForge Reviewer completed an independent read-only pre-commit review and reported read-only restrictions when implementation was requested.
+- [x] Final Phase 1 documentation corrections resolved the independent review's blocking findings.
+- [x] Repository owner accepted and completed Phase 1 — AI-Assisted Development Foundation.

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Planned — no phase beyond Phase 0 is implemented.
+**Status:** Phase 0 is completed and owner-approved; Phase 1 is completed and owner-accepted; no application implementation phase has started. Phase 2 — Monorepo and Application Infrastructure is the next planned development phase and has not started.
 
 ## Incremental Releases
 
@@ -23,14 +23,14 @@ Frontend functionality is delivered incrementally alongside the features it serv
 - **Deliverables:** Required Markdown documentation set.
 - **Acceptance:** Human-reviewable docs, no implementation files or dependency changes.
 - **Testing:** Link and Mermaid validation where tools exist.
-- **Status:** Awaiting human review.
+- **Status:** Completed and approved; the owner accepted the architectural baseline.
 - **Exclusions:** Source code, infrastructure, dependencies, providers, models, commits.
 
 ## Phase 1 — AI-Assisted Development Foundation
 
-Objective: configure optional, reviewed Copilot development instructions. Dependencies: Phase 0.2 corrections approved by human. Scope: `.github/copilot-instructions.md`, path guidance, prompt files, agent/skill research. Deliverables: active development aid and context conventions. Acceptance: instructions are scoped and do not alter runtime behavior. Testing: instruction review and safe change trials. Status: not started. Exclusions: runtime AI features.
+Objective: configure optional, reviewed Copilot development instructions. Dependencies: Phase 0.2 corrections approved by human. Scope: repository and scoped instructions, reusable agent skills, a read-only reviewer agent, a pre-tool security guard, diagnostics, and MCP configuration. Deliverables: active development aid and context conventions. Acceptance: static and automated validation, evidence-based documentation synchronization, and final owner review. Testing: instruction review, YAML/JSON and link checks, hook syntax and automated tests. Status: completed and owner-accepted. The implementation includes repository instructions and skills, a read-only reviewer agent, executable security tooling, automated tests, and MCP configuration. Permanent single-hook runtime enforcement verification has passed. Exclusions: runtime application AI features and application implementation.
 
-## Phase 2 — Monorepo and Project Infrastructure
+## Phase 2 — Monorepo and Application Infrastructure
 
 Objective: establish pnpm/Turborepo workspace boundaries. Dependencies: Phase 1. Scope: apps/packages structure, linting, formatting, scripts. Deliverables: buildable skeleton. Acceptance: repeatable install/build/test and no application feature bloat. Testing: workspace build and lint. Status: not started. Exclusions: deployed infrastructure.
 
