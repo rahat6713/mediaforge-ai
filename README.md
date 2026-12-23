@@ -2,7 +2,7 @@
 
 MediaForge AI is a planned local-first, AI-powered multimedia creation and workflow orchestration platform. It combines traditional media tools, optional local AI models, and optionally connected external AI providers behind provider-independent interfaces.
 
-> **Project status:** Phase 0.2 targeted architecture corrections are complete and awaiting human review. Phase 0 is not approved; no application functionality is implemented.
+> **Project status:** Phase 0 — Product Planning and Architecture is completed and approved. The architectural baseline is accepted; application functionality has not yet been implemented.
 
 ## Vision
 
@@ -52,7 +52,7 @@ These are proposed choices. They are not installed dependencies or implementatio
 
 ## Development Phases
 
-The repository is currently in **Phase 0: Product Planning and System Architecture**. Later phases cover infrastructure, media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
+Phase 0 — Product Planning and Architecture is complete and approved. The next planned phase is **Phase 1 — AI-Assisted Development Foundation using GitHub Copilot**. Phase 1 has not started. Later phases cover infrastructure, media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
 
 ## Hardware Assumptions
 
@@ -60,7 +60,7 @@ The reference development environment is CPU-only and must gracefully handle lim
 
 ## Contributing
 
-Phase 0 is documentation-only. Do not implement source code or infrastructure until the architecture is reviewed and approved. When implementation begins, follow [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md).
+The approved baseline describes intended architecture and roadmap direction; it does not mean planned features have been implemented or runtime-validated. Application functionality has not yet been implemented. GitHub Copilot in VS Code is the planned primary development assistant for Phase 1. Follow [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md) when work proceeds through the planned phases.
 
 ## License
 
