@@ -69,3 +69,29 @@
 - [x] Installed TypeScript 5.9.3, ESLint 10.17.0, Prettier 3.10.3, Turborepo 2.11.17, and compatible TypeScript ESLint integration.
 - [x] Verified frozen installation, repository lint, scoped formatting, and isolated positive/negative TypeScript, ESLint, and Prettier fixtures.
 - [x] Re-ran existing security hook regression tests; all 68 tests passed.
+
+# Completed Tasks — Phase 2.3
+
+- [x] Added the private `@mediaforge/api` workspace application with strict Native ESM TypeScript configuration.
+- [x] Added Express 5.2.1, Zod 3.25.76, Pino 10.1.0, Pino HTTP 11.0.0, Helmet 8.1.0, CORS 2.8.5, tsx 4.21.0, and compatible Node/Express type packages.
+- [x] Added typed environment loading, safe loopback defaults, explicit CORS origins, centralized error handling, request IDs, structured logging, and bounded JSON parsing.
+- [x] Added `GET /api/v1`, `GET /health/live`, unknown-route 404, malformed-JSON 400, oversized-payload 413, and generic unexpected-error 500 behavior.
+- [x] Added server startup validation and SIGINT/SIGTERM graceful shutdown without database or Redis lifecycle assumptions.
+- [x] Added concise backend-specific Copilot instructions.
+- [x] Verified frozen pnpm installation, API typecheck/build, root Turborepo build/typecheck, repository lint/format, and 68 security hook regressions.
+- [x] Verified compiled and development execution, loopback HTTP responses, CORS allow/disallow behavior, distinct UUID request IDs, malformed/oversized handling, isolated unexpected-error sanitization, invalid configuration rejection, app-import isolation, and SIGTERM shutdown.
+
+# Targeted Phase 2.3 Corrections
+
+- [x] Removed raw URLs and query strings from HTTP request serializers and completion logging; only allowlisted route names are logged.
+- [x] Reordered request ID generation before HTTP logging and security/CORS middleware.
+- [x] Changed 5xx HTTP completion severity to ERROR and removed duplicate exception logging.
+- [x] Established exit code 0 for successful controlled signal shutdown, nonzero startup/shutdown/deadline failures, and ignored repeated signals during shutdown.
+- [x] Preserved `GET /health/live` as process liveness and left dependency readiness unimplemented.
+
+# Targeted Structured Logging Correction
+
+- [x] Replaced Pino HTTP `customProps` child bindings with completion-object hooks.
+- [x] Classified safe routes once in request-ID middleware and reused the result for success/error completion events.
+- [x] Verified raw success, query, health, unknown, malformed, and CORS preflight completion logs.
+- [x] Verified zero duplicate object keys and absence of `SYNTHETIC_SECRET` in raw application logs.

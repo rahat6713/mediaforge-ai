@@ -2,6 +2,8 @@
 
 **Status:** Proposed, not installed. Version choices will be evaluated during implementation.
 
+Implementation note: Phase 2.3 has installed the proposed Express API foundation only. The verified versions are Express 5.2.1, Zod 3.25.76, Pino 10.1.0, Pino HTTP 11.0.0, Helmet 8.1.0, CORS 2.8.5, TypeScript 5.9.3, tsx 4.21.0, Node.js 24.24.0, and pnpm 10.34.10. This note does not add or claim database, queue, frontend, AI, media, or deployment implementations.
+
 ## Stack
 
 | Area | Proposed choice | Responsibility | Overlap/selection rationale |

@@ -17,6 +17,10 @@ Implement only after a phase is approved. Keep source changes scoped to one road
 
 Use explicit state transitions, idempotency keys, bounded retries, cancellation deadlines, cleanup guarantees, and structured errors. Separate implementation details from plugin/provider interfaces. Keep binary media outside relational rows.
 
+## Backend API Foundation
+
+Use Node.js 24.24.0 and pnpm 10.34.10 through Corepack for the repository-selected runtime. The API package in `apps/api` uses `pnpm --filter @mediaforge/api dev`, `build`, `start`, and `typecheck`. Keep environment values in approved environment references or the non-secret `.env.example`; the local default host is loopback. The foundation exposes `GET /api/v1` and `GET /health/live`; do not add readiness claims or dependency infrastructure before their implementation phases.
+
 ## AI-Assisted Development
 
 GitHub Copilot in VS Code is the primary development assistant for the implemented Phase 1 foundation. The repository now includes `.github/copilot-instructions.md`, `AGENTS.md`, scoped documentation instructions, manually invoked Agent Skills, a read-only reviewer agent, a preToolUse security guard, and MCP development integrations. These development controls are separate from application runtime features and require manual review.

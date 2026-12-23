@@ -2,7 +2,7 @@
 
 MediaForge AI is a planned local-first, AI-powered multimedia creation and workflow orchestration platform. It combines traditional media tools, optional local AI models, and optionally connected external AI providers behind provider-independent interfaces.
 
-> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified; application functionality has not yet been implemented.
+> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared TypeScript/ESLint/Prettier configuration, and Phase 2.3 — the runnable Express API foundation are implemented and verified. Database, authentication, media, AI, queue, and deployment functionality remain unimplemented.
 
 ## Vision
 
@@ -52,7 +52,7 @@ These are proposed choices. They are not installed dependencies or implementatio
 
 ## Development Phases
 
-Phase 0 — Product Planning and Architecture is complete and owner-approved. Phase 1 — AI-Assisted Development Foundation using GitHub Copilot is completed and owner-accepted. It includes repository instructions, scoped documentation guidance, reusable skills, a read-only reviewer agent, development automation, and MCP configuration. It does not implement application functionality. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared development tooling configuration are implemented and verified. Application services and packages have not yet been created. Phase 2.3 — backend application implementation is the proposed next section. Later phases cover media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
+Phase 0 — Product Planning and Architecture is complete and owner-approved. Phase 1 — AI-Assisted Development Foundation using GitHub Copilot is completed and owner-accepted. It includes repository instructions, scoped documentation guidance, reusable skills, a read-only reviewer agent, development automation, and MCP configuration. It does not implement application functionality. Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared development tooling configuration, and Phase 2.3 — the runnable Express API foundation are implemented and verified. Later phases cover database and authentication, media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
 
 ## Development Tooling
 
@@ -63,6 +63,13 @@ Use the repository root for workspace-wide commands:
 - `pnpm format` formats the same scoped paths.
 - `pnpm typecheck`, `pnpm build`, and `pnpm test` delegate to Turborepo and intentionally have no application tasks until application packages exist.
 - `pnpm security:test` runs the existing security-hook regression suite independently.
+- `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm format:check` include the API workspace.
+
+The API package is `@mediaforge/api` in `apps/api`. Run `pnpm --filter @mediaforge/api dev` for development execution or `pnpm --filter @mediaforge/api build` followed by `pnpm --filter @mediaforge/api start` for compiled execution. The local default binds to `127.0.0.1:3000`.
+
+API environment values are documented in `apps/api/.env.example`. Safe local defaults include `NODE_ENV=development`, `PORT=3000`, `HOST=127.0.0.1`, `LOG_LEVEL=info`, and an explicit `CORS_ORIGINS=http://localhost:5173` origin list. Node.js 24.24.0 and pnpm 10.34.10 are the repository-selected development runtime and package manager.
+
+The implemented API verification endpoint is `GET /api/v1` and returns `{"success":true,"data":{"service":"mediaforge-api","version":"v1"}}`. Process liveness is `GET /health/live`; dependency readiness is not implemented.
 
 ## Hardware Assumptions
 

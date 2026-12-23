@@ -1,9 +1,9 @@
 # Current State
 
 **Repository:** mediaforge-ai  
-**Phase:** 2.2 — Shared TypeScript and Development Configuration
-**Status:** Phase 2.1 and Phase 2.2 implementation verified
-**Next application section:** Phase 2.3 — backend application implementation
+**Phase:** 2.3 — Express Backend Application Foundation
+**Status:** Phase 2.1, Phase 2.2, and Phase 2.3 implementation verified
+**Next application section:** Phase 3 — Database and Authentication
 
 ## Completed
 
@@ -47,3 +47,6 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 - The independent review's blocking documentation findings were resolved in the final documentation correction.
 - Mermaid parser/rendering, hardware-specific AI benchmarking, media compatibility/synchronization testing, application implementation/runtime validation, and complete post-retirement verification of all six skills remain deferred improvements, not Phase 1 completion blockers.
 - Phase 1 is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified; application services and packages have not yet been created. Phase 2.3 backend implementation is the proposed next section.
+- Phase 2.3 — Express API foundation is implemented and runtime-verified. The package is `@mediaforge/api`; it provides a strict TypeScript ESM application factory, Zod environment validation, Pino/Pino HTTP structured logging, Helmet/CORS/request-ID middleware, `/api/v1`, `/health/live`, centralized errors, and bounded graceful startup/shutdown. Database, authentication, uploads, media, AI, Redis, and production deployment remain unimplemented.
+- Phase 2.3 targeted corrections preserve liveness, without adding dependency readiness. HTTP logs use allowlisted route names and no raw URLs/query strings; request ID generation precedes HTTP logging; 5xx completion logs use ERROR; successful controlled SIGINT/SIGTERM shutdown exits 0, repeated signals are ignored, and failures/deadline expiry use nonzero exit codes.
+- Phase 2.3 structured logging was corrected after manual runtime verification: Pino HTTP no longer uses custom child properties for completion metadata, preventing duplicate `requestId` and `route` JSON keys. Route metadata is classified once in request-ID middleware and emitted through Pino HTTP completion-object hooks.

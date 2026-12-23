@@ -5,7 +5,7 @@
 - Mermaid parser validation and actual rendering (not performed).
 - Hardware-specific AI model benchmarking on the reference development host.
 - Media compatibility, output integrity, and audio/video synchronization testing against the proposed matrix and tolerances.
-- Actual application implementation and runtime validation; no application functionality exists yet.
+- Application implementation beyond the Phase 2.3 API foundation remains pending; no database, authentication, media, queue, AI, or deployment functionality exists yet.
 - Final technology choices remain deferred to the roadmap phases where each option is implemented and evaluated.
 - Runtime ASK behavior.
 - GitHub MCP live-write enforcement.
@@ -18,7 +18,7 @@ Application implementation phases remain pending. Phase 0 approval accepts the d
 
 ## Next Planned Phase
 
-**Phase 2 — Monorepo and Application Infrastructure.** Phase 1 — AI-Assisted Development Foundation using GitHub Copilot — is completed and owner-accepted. Phase 2.1 workspace foundation and Phase 2.2 shared development tooling are implemented and verified. Phase 2.3 backend application implementation is the proposed next section.
+**Phase 3 — Database and Authentication.** Phase 2.1 workspace foundation, Phase 2.2 shared development tooling, and Phase 2.3 the backend API foundation are implemented and verified.
 
 ## Deferred Phase 1 Improvements
 

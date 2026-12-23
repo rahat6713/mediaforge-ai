@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Phase 0 is completed and owner-approved; Phase 1 is completed and owner-accepted; no application implementation phase has started. Phase 2.1 — pnpm/Turborepo workspace initialization is implemented and verified.
+**Status:** Phase 0 is completed and owner-approved; Phase 1 is completed and owner-accepted; Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared development tooling, and Phase 2.3 — the Express API foundation are implemented and verified.
 
 ## Incremental Releases
 
@@ -32,7 +32,7 @@ Objective: configure optional, reviewed Copilot development instructions. Depend
 
 ## Phase 2 — Monorepo and Application Infrastructure
 
-Objective: establish pnpm/Turborepo workspace boundaries. Dependencies: Phase 1. Scope: apps/packages structure, linting, formatting, scripts. Deliverables: buildable skeleton. Acceptance: repeatable install/build/test and no application feature bloat. Testing: workspace build and lint. Status: Phase 2.1 workspace initialization and Phase 2.2 shared TypeScript/ESLint/Prettier configuration are implemented and verified; application implementation remains not started. Exclusions: deployed infrastructure.
+Objective: establish pnpm/Turborepo workspace boundaries. Dependencies: Phase 1. Scope: apps/packages structure, linting, formatting, scripts. Deliverables: buildable skeleton. Acceptance: repeatable install/build/test and no application feature bloat. Testing: workspace build and lint. Status: Phase 2.1 workspace initialization, Phase 2.2 shared TypeScript/ESLint/Prettier configuration, and Phase 2.3 backend API foundation are implemented and verified. Exclusions: deployed infrastructure, database, authentication, media, queues, AI, and application business functionality.
 
 ## Phase 3 — Database and Authentication
 
