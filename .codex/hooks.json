@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|exec_command|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ root=$(git rev-parse --show-toplevel) && cd \"$root\" && printf '%s\\n' '97fc297621310654c933c36e6f4408a9de64a9ddd26a94e30911638dd8ecea67  scripts/hooks/codex-security-adapter.mjs' '8f46a22101de927372ca36069ce0da1b523c21844b406db44bd04f0e2368d8c6  scripts/hooks/security-guard.mjs' | sha256sum --check --status && NODE_OPTIONS= \"${NVM_DIR:-$HOME/.nvm}/versions/node/v24.24.0/bin/node\" --preserve-symlinks-main scripts/hooks/codex-security-adapter.mjs; } 2>/dev/null || { echo 'MediaForge hook startup or integrity check failed.' >&2; exit 2; }",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

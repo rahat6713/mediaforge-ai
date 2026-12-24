@@ -16,16 +16,22 @@
 
 Beyond the verified Phase 2.4.5 dashboard refinement, remaining application features are pending. Phase 0 approval accepts the documented direction only; it does not claim that all planned application functionality has been implemented. Phase 1 development tooling and security automation are completed and owner-accepted.
 
-## Next Planned Phase
+## Development tooling compatibility
 
-**Phase 3 — Database and Authentication.** Phase 2.1 workspace foundation, Phase 2.2 shared development tooling, and Phase 2.3 the backend API foundation are implemented and verified.
+- C2 skill visibility is owner-confirmed in VS Code. Full invocation and implicit selection checks remain pending. Preserve Copilot metadata despite the bundled strict validator rejecting its extra keys.
+- C3 awaits final owner acceptance of the [automated and owner-reported live results](COMPLETED_TASKS.md#development-tooling--c3-implementation). Live timeout, crash and exit-code enforcement remain unverified. Repeat [trust and enforcement checks](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check) after registration or executable changes.
+- C4 — GitHub MCP and Context7 MCP compatibility, pending authorization.
+- C5 — Custom reviewer compatibility and final migration verification, pending authorization.
 
-Phase 2.4.1 — React frontend application foundation is implemented and verified.
+## Next planned product work
 
-Phase 2.4.2–2.4.5 — design system, application shell/navigation, cinematic dashboard, responsive
-refinement, and focused browser/accessibility verification are implemented and verified. Manual
-assistive-technology testing and a final contrast audit remain pending; no full WCAG conformance
-claim is made. Local dashboard video playback is implemented and browser-verified.
+After the required compatibility work and owner approval, **Phase 2.5 — Shared Contracts and Configuration** is next. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
+
+- **2.6–2.8** — Local Infrastructure, Infrastructure Readiness and Background Worker Foundation.
+- **2.9–2.11** — Automated Testing Foundation, Continuous Integration Foundation and Frontend-Backend Integration and E2E Verification.
+- **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
+
+Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
 
 ## Deferred Phase 1 Improvements
 
@@ -33,7 +39,7 @@ claim is made. Local dashboard video playback is implemented and browser-verifie
 - GitHub MCP live-write enforcement verification.
 - Resolution or documentation of the remaining GitHub MCP generic repository-resource `-32602` reading limitation.
 - Complete post-retirement runtime verification of all six skills.
-- Permanent single-hook runtime enforcement smoke verification is complete.
+- The Copilot single-hook protected-patch smoke check is complete.
 
 ## Pending Security Investigation
 

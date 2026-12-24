@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status:** Phase 0 is completed and owner-approved; Phase 1 is completed and owner-accepted; Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared development tooling, and Phase 2.3 — the Express API foundation are implemented and verified.
+The owner approved Phase 0 and accepted Phase 1. Phase 2 is implemented through 2.4.5, with manual accessibility checks pending. Phase 2.5 is the next planned product work after development tooling compatibility and owner approval.
 
 ## Incremental Releases
 
@@ -32,17 +32,36 @@ Objective: configure optional, reviewed Copilot development instructions. Depend
 
 ## Phase 2 — Monorepo and Application Infrastructure
 
-Objective: establish pnpm/Turborepo workspace boundaries. Dependencies: Phase 1. Scope: apps/packages structure, linting, formatting, scripts. Deliverables: buildable skeleton. Acceptance: repeatable install/build/test and no application feature bloat. Testing: workspace build and lint. Status: Phase 2.1 workspace initialization, Phase 2.2 shared TypeScript/ESLint/Prettier configuration, Phase 2.3 backend API foundation, and Phase 2.4.1 React frontend application foundation are implemented and verified. Exclusions: deployed infrastructure, database, authentication, media, queues, AI, full dashboard design, and application business functionality.
+Phase 2 builds on Phase 1. Its goal is a reproducible local workspace with clear application and package boundaries, repeatable installation, linting, builds and tests. Application data models, authentication, production media jobs, AI execution and deployment remain in later phases.
 
-Frontend subphase status:
+### Implemented
 
-- **2.4.1 — React Application Foundation:** implemented and verified.
-- **2.4.2 — Design System:** implemented and verified.
-- **2.4.3 — Application Shell and Navigation:** implemented and verified.
-- **2.4.4 — Cinematic Dashboard Visual Implementation:** implemented and verified.
-- **2.4.5 — Responsive and Accessibility Verification:** not started.
+- **2.1 — Monorepo initialization.** pnpm workspaces, Turborepo and root scripts.
+- **2.2 — Shared development tooling.** Strict TypeScript, ESLint and Prettier configurations.
+- **2.3 — Express backend foundation.** Version and liveness routes, request logging, security middleware and graceful shutdown.
+- **2.4 — React frontend foundation.** The dashboard uses demonstration data and local media.
+  - **2.4.1 — React application foundation.** Vite, routing and public configuration.
+  - **2.4.2 — Design system.** Shared styles and reusable components.
+  - **2.4.3 — Application shell and navigation.** Responsive navigation, search and menus.
+  - **2.4.4 — Cinematic dashboard.** Media showcase, prompt composer, Quick Create and sample activity.
+  - **2.4.5 — Responsive refinement and implementation verification.** Browser, interaction and local playback checks completed. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
 
-## Phase 3 — Database and Authentication
+### Planned
+
+Each step requires owner approval before implementation.
+
+| Phase | Scope |
+|---|---|
+| **2.5 — Shared Contracts and Configuration** | Define browser-safe API contracts with Zod runtime validation and inferred TypeScript types. Integrate existing API responses, separate public and server configuration, and share utilities only where justified. |
+| **2.6 — Local Infrastructure** | Configure Docker Compose, PostgreSQL and Redis with local persistence and development configuration. Defer application models and authentication to Phase 3. |
+| **2.7 — Infrastructure Readiness** | Verify PostgreSQL and Redis connectivity, expose dependency health through readiness endpoints and handle failures while keeping process liveness separate. |
+| **2.8 — Background Worker Foundation** | Introduce an independent BullMQ worker with Redis connectivity, lifecycle management and graceful shutdown. Use a safe demonstration job where appropriate. Phase 7 retains durable media job orchestration. |
+| **2.9 — Automated Testing Foundation** | Establish Jest, Supertest and React Testing Library coverage for API, web and relevant shared packages. Include logging and graceful shutdown regressions where appropriate. |
+| **2.10 — Continuous Integration Foundation** | Use GitHub Actions for dependency installation, linting, type checking, automated tests, builds and security regressions. Production deployment remains deferred. |
+| **2.11 — Frontend-Backend Integration and E2E Verification** | Connect the UI to the API, reconcile `localhost` and `127.0.0.1` development origins, handle availability and connectivity failures, and verify with Playwright. Keep sample activity distinct from real API results. |
+| **2.12 — Foundation Verification** | Verify the workspace, infrastructure, architecture consistency and security. Synchronize documentation, record limitations and obtain owner acceptance before Phase 3. |
+
+## Phase 3 — Database Models and Authentication
 
 Objective: implement data foundation and user isolation. Dependencies: Phase 2. Scope: PostgreSQL, Prisma, migrations, registration/login/sessions/RBAC. Deliverables: tested API and database. Acceptance: cross-user access tests pass. Testing: unit/integration/security tests. Status: not started. Exclusions: external provider integration.
 

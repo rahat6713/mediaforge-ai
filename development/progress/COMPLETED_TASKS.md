@@ -128,3 +128,22 @@
 - [x] Verified lazy poster rendering with no initial video request, native 10-second video playback, responsive inline playback, pause, seek-to-end, ended/replay state, fullscreen entry/exit, and no browser console errors. Corrected the mobile playback control overlay so the center play button receives pointer input outside the controls.
 - [x] Fixed confirmed fullscreen offset by separating dashboard positioning from the fullscreen player and resetting transform plus individual translate/rotate/scale properties. Browser-verified viewport-sized centered fullscreen playback, controls, pause/resume/seeking, time preservation, fullscreen-button and Escape exits, and repeated entry/exit at desktop (1366×768), tablet (768×1024), and mobile (390×844) viewports; no console or page errors.
 - [x] Recorded remaining manual assistive-technology and contrast review as pending. No full WCAG conformance claim is made. Final builds and typechecks ran under Node 24.24.0 after an earlier preliminary Node 20 check.
+
+# Development tooling — C2 implementation
+
+- [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.
+- [x] Linked all six Codex skill directories to the existing Copilot sources. Added explicit-only Codex policies for feature implementation, bug fixing and test generation. The original procedures and Copilot metadata are unchanged.
+- [x] Verified relative links, metadata, Markdown targets and native discovery through a fresh local Codex `skills/list` request. All six appeared once with repository scope. The bundled `quick_validate.py` rejects the three manual skills' additional Copilot frontmatter keys, which the installed loader accepted.
+- [x] Verified Node 24.24.0 and pnpm 10.34.10, repository formatting and all 68 security regressions. The suite required a rerun outside the sandbox after a child-process permission error. Codex hook enforcement was outside C2 scope.
+- [x] The owner subsequently confirmed visibility of all six skills in the Codex VS Code extension. Implicit invocation behavior remains unverified.
+
+# Development tooling — C3 implementation
+
+- [x] Added a repository Codex PreToolUse registration and adapter using the unchanged Copilot policy. Codex denies approval-required Git operations because this build rejects PreToolUse `ask`.
+- [x] Checked the installed 0.180.0-alpha.5.1 schemas and isolated parser. Verified the configured launcher with synthetic shell and patch input, including safe controls, protected denials and startup failures. The isolated profile left the hook untrusted and inactive.
+- [x] All 68 original and 13 new security tests passed together (81 total) under Node 24.24.0 and pnpm 10.34.10. The sandbox blocked child-process tests with `EPERM`. The owner-authorized rerun passed. Repository lint and scoped formatting checks passed.
+- [x] The owner corrected native `apply_patch` handling and updated the adapter SHA-256 pin. The adapter accepts raw text or a single `patch` or `command` field and rejects ambiguous and unexpected properties.
+- [x] C3.6 and C3.7 — The owner confirmed 5/5 live checks in the Codex CLI and 5/5 in the VS Code extension after activation. Each permitted ordinary shell execution, patch creation and patch modification. PreToolUse denied protected synthetic patch creation and a protected shell read with the [expected policy reasons](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check). An earlier unsuccessful check observed the hook installed but inactive. The cause of that state remains unknown.
+- [x] C3.8 — Expanded [adapter regressions](../../scripts/hooks/codex-security-adapter.test.mjs) for patch representations, protected targets, neutral responses, fixed denials and malformed or oversized inputs. All 89 security tests passed (81 existing, eight added) under Node 24.24.0 and pnpm 10.34.10 after a sandbox `EPERM` required the security suite to run outside the sandbox. Both executable SHA-256 values matched the registration. C3.8 changed tests and documentation only.
+
+Final C3 owner acceptance remains pending.

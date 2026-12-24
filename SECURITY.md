@@ -2,7 +2,7 @@
 
 ## Supported Status
 
-MediaForge AI is in planning. No runtime application or deployed release is currently supported. Security requirements below are architectural constraints for implementation.
+MediaForge AI has a local development API and a demonstration dashboard. No deployed release is currently supported. The API includes request IDs, bounded JSON parsing, Helmet, an explicit CORS allowlist and sanitized logging. Authentication, user isolation, uploads and AI execution are still planned. Treat the principles below as requirements for each feature as it is introduced.
 
 ## Reporting a Vulnerability
 
@@ -18,6 +18,16 @@ Until a private reporting channel is established, do not publish exploitable det
 - Secrets are supplied by environment or secret managers and never logged or committed.
 - External provider calls require a matching cost and privacy policy plus explicit user permission.
 - Raw prompts, credentials, and confidential media must not appear in logs.
+
+## Development hooks
+
+The [shared guard](scripts/hooks/security-guard.mjs) owns the path, patch and shell policies. [Copilot](.github/hooks/security-guard.json) runs it directly. The [Codex registration](.codex/hooks.json) verifies both scripts against SHA-256 pins before running the [PreToolUse adapter](scripts/hooks/codex-security-adapter.mjs). The adapter normalizes shell and patch inputs for the guard. It returns a nested denial for blocked actions, including Git operations that require approval in Copilot. A neutral response (`{}`) leaves normal permissions intact.
+
+Coverage includes sensitive environment files, credential stores, private keys, protected directories, patch targets and selected destructive filesystem, Git, database and infrastructure commands. These checks are lexical. Shell wrappers, aliases, indirect file access and unmatched tools can fall outside coverage. Keep sandboxing, restricted permissions, explicit owner approval and human review in place. Hooks can run outside the sandbox. Review the command and both scripts before trusting them.
+
+An installed but inactive hook provides no enforcement. Verify trust and active status in each runtime. Changes to either executable require reviewed checksum updates. Repeat [verification](docs/engineering/DEVELOPMENT_GUIDELINES.md#security-hook-verification) after any registration or script change.
+
+The owner confirmed that the Codex CLI and VS Code extension each passed five live checks, including protected synthetic patch and shell-read denials. Copilot has separate editor evidence for a protected patch denial. These results cover only the tested operations and do not establish comprehensive filesystem or sandbox protection.
 
 ## Planned Controls
 

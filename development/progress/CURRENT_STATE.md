@@ -1,9 +1,10 @@
 # Current State
 
 **Repository:** mediaforge-ai  
-**Phase:** 2.4.5 — Final Dashboard Visual Refinement, Responsive Behaviour, Accessibility, and Verification
-**Status:** Phase 2.4.5 implementation and verification completed; manual assistive-technology and contrast review remains pending
-**Next application section:** Phase 3 — Database and Authentication remains pending; no Phase 3 work was started
+
+- **Product** — Phase 2.4.5 dashboard refinement and focused browser verification completed. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Development tooling** — C2 native discovery found all six repository skills and the owner confirmed visibility in VS Code. Automatic selection remains unverified. C3 shell and patch checks passed in both Codex clients. Final C3 owner acceptance is pending. C4 covers GitHub and Context7 MCP compatibility. C5 covers custom reviewer compatibility and final migration verification.
+- **Next product implementation** — Phase 2.5 — Shared Contracts and Configuration, after the required compatibility work and owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -24,11 +25,11 @@
 - Six repository Agent Skills are present, and four legacy prompt files were retired after verified external backup.
 - GitHub and Context7 MCP configurations were validated structurally.
 
-## Not Implemented
+## Implementation boundaries
 
-The Phase 2.3 API foundation and Phase 2.4 dashboard frontend are implemented. Database schemas/migrations, authentication, real uploads, media processing, AI providers, job queues, payments, production deployment, and CI workflows remain unimplemented. Phase 1 development tooling and executable security scripts are implemented separately and have 68 passing automated security tests.
+Phases 2.1–2.4.5 provide the workspace, shared tooling, API foundation and demonstration dashboard. Shared application contracts, frontend-to-API communication, local database and queue infrastructure, schemas/migrations, authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
 
-The repository has one active permanent preToolUse security-hook command. Ignored local editor runtime artifacts are not project configuration and were left untouched.
+Copilot runs the shared guard directly. Codex verifies both executable checksums and uses a PreToolUse adapter to normalize inputs for the same policy. Enforcement depends on a trusted, active hook in the actual runtime. See [activation, verification and limitations](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#security-hook-verification).
 
 ## Approved Direction vs. Implementation
 
@@ -38,15 +39,16 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 
 - All 32 required documentation files exist.
 - Relative Markdown link targets resolve within the repository (local read-only check after Phase 0.2 edits).
-- Package manifests, environment files, Prisma schemas, Docker files, Compose files, and CI workflows were not created.
+- Phase 0 originally delivered documentation only. Phase 2 added root, tooling, API and web manifests, a pnpm lockfile and application environment templates.
 - Updated Mermaid diagrams received static inspection only; no Mermaid parser or visual renderer was available/run.
 - Owner approval of the architectural baseline is recorded.
-- Permanent single-hook runtime enforcement passed: an actual protected synthetic file creation was denied through the Copilot editor with the exact denial "Denied by preToolUse hook: Access to protected sensitive files is restricted."; the synthetic target remained absent and the Git inventory remained unchanged.
-- Diagnostic hook registration was removed, and the permanent hook configuration contains exactly one active preToolUse command.
+- Copilot single-hook runtime verification passed. The editor denied a protected synthetic file creation, the target remained absent and the Git inventory was unchanged.
+- The owner reported 5/5 live checks in the Codex CLI (C3.6) and 5/5 in the VS Code extension (C3.7). C3.8 passed 89/89 automated security tests, including eight additional patch regressions. See the [C3 evidence](COMPLETED_TASKS.md#development-tooling--c3-implementation) for scope and remaining uncertainties.
+- Diagnostic hook registration was removed. The Copilot configuration contains exactly one active preToolUse command.
 - A post-retirement generate-tests skill invocation was recognized and reported its repository SKILL.md source. The MediaForge Reviewer completed an independent pre-commit review and reported read-only restrictions when implementation was requested.
 - The independent review's blocking documentation findings were resolved in the final documentation correction.
 - Mermaid parser/rendering, hardware-specific AI benchmarking, media compatibility/synchronization testing, assistive-technology review, final manual contrast audit, and complete post-retirement verification of all six skills remain deferred improvements.
-- Phase 1 is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified. Phase 2.3 is the implemented API foundation; Phase 3 database/authentication remains pending.
+- Phase 1 is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified.
 - Phase 2.3 — Express API foundation is implemented and runtime-verified. The package is `@mediaforge/api`; it provides a strict TypeScript ESM application factory, Zod environment validation, Pino/Pino HTTP structured logging, Helmet/CORS/request-ID middleware, `/api/v1`, `/health/live`, centralized errors, and bounded graceful startup/shutdown. Database, authentication, uploads, media, AI, Redis, and production deployment remain unimplemented.
 - Phase 2.3 targeted corrections preserve liveness, without adding dependency readiness. HTTP logs use allowlisted route names and no raw URLs/query strings; request ID generation precedes HTTP logging; 5xx completion logs use ERROR; successful controlled SIGINT/SIGTERM shutdown exits 0, repeated signals are ignored, and failures/deadline expiry use nonzero exit codes.
 - Phase 2.3 structured logging was corrected after manual runtime verification: Pino HTTP no longer uses custom child properties for completion metadata, preventing duplicate `requestId` and `route` JSON keys. Route metadata is classified once in request-ID middleware and emitted through Pino HTTP completion-object hooks.

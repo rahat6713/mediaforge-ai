@@ -1,8 +1,8 @@
 # MediaForge AI
 
-MediaForge AI is a planned local-first, AI-powered multimedia creation and workflow orchestration platform. It combines traditional media tools, optional local AI models, and optionally connected external AI providers behind provider-independent interfaces.
+MediaForge AI is a local-first multimedia creation and workflow orchestration platform in development. Its design combines deterministic media tools with optional local AI models and consent-based external providers.
 
-> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared TypeScript/ESLint/Prettier configuration, Phase 2.3 — the runnable Express API foundation, and Phase 2.4.1 through 2.4.4 — frontend foundation, design system, shell/navigation, and cinematic dashboard are implemented and verified. Database, authentication, media generation, AI providers, queues, final responsive/accessibility verification, and deployment remain unimplemented.
+> **Project status** — Implemented through Phase 2.4.5. The Express API provides service identity and liveness. The responsive React dashboard plays local media and uses demonstration data. API integration, uploads, generation, database, authentication, queues and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
 
 ## Vision
 
@@ -18,7 +18,7 @@ Help users create, transform, edit, and combine media using natural-language ins
 - Optional Ollama, hosted providers, and specialized local models
 - DAG workflow execution and trusted plugin registry
 
-These are proposed choices. They are not installed dependencies or implementation claims.
+The list describes the target architecture. See [current state](development/progress/CURRENT_STATE.md) for implemented components.
 
 ## Documentation
 
@@ -52,20 +52,20 @@ These are proposed choices. They are not installed dependencies or implementatio
 
 ## Development Phases
 
-Phase 0 — Product Planning and Architecture is complete and owner-approved. Phase 1 — AI-Assisted Development Foundation using GitHub Copilot is completed and owner-accepted. It includes repository instructions, scoped documentation guidance, reusable skills, a read-only reviewer agent, development automation, and MCP configuration. It does not implement application functionality. Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared development tooling configuration, and Phase 2.3 — the runnable Express API foundation are implemented and verified. Later phases cover database and authentication, media processing, AI routing, workflows, MCP/RAG integration, hardening, deployment, and portfolio documentation. See [the roadmap](docs/product/ROADMAP.md).
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API and React dashboard. After coding assistant compatibility work and owner approval, Phase 2.5 — Shared Contracts and Configuration is next. The [roadmap](docs/product/ROADMAP.md) covers local infrastructure, workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
 
 ## Development Tooling
 
-Use the repository root for workspace-wide commands:
+Follow [runtime selection](docs/engineering/DEVELOPMENT_GUIDELINES.md#runtime-selection) in each shell before running workspace commands from the repository root.
 
 - `pnpm lint` checks JavaScript and TypeScript with the shared ESLint flat configuration.
 - `pnpm format:check` verifies scoped source and configuration formatting.
 - `pnpm format` formats the same scoped paths.
-- `pnpm typecheck`, `pnpm build`, and `pnpm test` delegate to Turborepo and intentionally have no application tasks until application packages exist.
+- `pnpm typecheck` and `pnpm build` run the API and web tasks through Turborepo.
+- `pnpm test` delegates to Turborepo. Neither application defines a test task yet.
 - `pnpm security:test` runs the existing security-hook regression suite independently.
 - `pnpm --filter @mediaforge/web dev` starts the frontend foundation at `http://127.0.0.1:5173` with strict port selection.
 - `pnpm --filter @mediaforge/web typecheck`, `build`, `lint`, and `preview` validate or run the React workspace package.
-- `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm format:check` include the API workspace.
 
 The API package is `@mediaforge/api` in `apps/api`. Run `pnpm --filter @mediaforge/api dev` for development execution or `pnpm --filter @mediaforge/api build` followed by `pnpm --filter @mediaforge/api start` for compiled execution. The local default binds to `127.0.0.1:3000`.
 
@@ -79,7 +79,7 @@ The reference development environment is CPU-only and must gracefully handle lim
 
 ## Contributing
 
-The approved baseline describes intended architecture and roadmap direction; it does not mean planned features have been implemented or runtime-validated. Application functionality has not yet been implemented. GitHub Copilot in VS Code is currently used for repository development through the implemented Phase 1 instructions and Agent Skills. This development tooling is distinct from the application functionality planned in later phases. Follow [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md) when work proceeds through the planned phases.
+GitHub Copilot and OpenAI Codex share [repository guidance](AGENTS.md) and workflow sources. Codex compatibility work is in progress. See the [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md#ai-assisted-development) for invocation, verification and current limitations. The owner reviews each milestone before work advances.
 
 ## License
 
