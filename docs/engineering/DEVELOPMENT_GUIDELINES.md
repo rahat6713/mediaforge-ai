@@ -115,7 +115,7 @@ Use `corepack pnpm test:coverage` to inspect Jest coverage locally. For a fresh 
 
 ## Continuous integration
 
-[CI](../../.github/workflows/ci.yml) runs **Validate monorepo** on a standard `ubuntu-24.04` runner for pushes to `main`, pull requests targeting `main` and manual dispatch. The job times out after 20 minutes. A newer run cancels an older run for the same workflow, event and ref. Each pull request has its own ref. Ordinary feature pushes have no separate push run.
+[CI](../../.github/workflows/ci.yml) is configured to run **Validate monorepo** on a standard `ubuntu-24.04` runner for pushes to `main`, pull requests targeting `main` and manual dispatch. The job times out after 20 minutes. A newer run cancels an older run for the same workflow, event and ref. Each pull request has its own ref. Ordinary feature pushes have no separate push run.
 
 The runner selects Node from `.nvmrc`, enables the Corepack pnpm shim for Turbo and checks the root `packageManager` pin. Only the pnpm store under the runner's temporary directory is cached across runs. The key includes OS, architecture and a hash of the Node pin, root manifest, workspace settings and lockfile. A miss still runs the same frozen install. Turbo uses only the job's local cache and runs tests afresh. See [CI security](../../SECURITY.md#continuous-integration).
 
@@ -141,10 +141,10 @@ Investigate the first failed step. Compare runtime pins and manifests with the l
 
 ### Owner verification on GitHub
 
-Phase 2.10.2 requires an owner-supervised run. Confirm the default branch is `main`, Actions policy permits the pinned official actions, and hosted minutes, cache and artifact storage fit the account's budget. Check repository visibility, allowances and spending controls before running. No paid integration or deployment is needed.
+[Phase 2.10.2](../../development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) verified push execution, cache restoration and artifact delivery. For future checks, record the event shown in GitHub run metadata. Confirm the default branch is `main`, Actions policy permits the pinned official actions, and hosted minutes, cache and artifact storage fit the account's budget. Check repository visibility, allowances and spending controls before running. No paid integration or deployment is needed.
 
-1. After owner review, deliver the workflow through the approved Git process. Inspect the pull request check targeting `main` and the push run on `main` when available. Confirm each event uses the intended commit.
-2. Once the workflow is on the default branch, open **Actions → CI → Run workflow**, select `main` and choose **Run workflow**. Check **Validate monorepo** for Ubuntu, runtime versions, cache hit or miss, frozen installation, all validation steps and fresh Node and Jest tasks. Check cache reuse on a later eligible run with unchanged inputs.
+1. On the next genuine pull request targeting `main`, confirm the `pull_request` event and intended commit. Check the corresponding `push` event on `main` after merge.
+2. For a manual run, open **Actions → CI → Run workflow**, select `main` and choose **Run workflow**. Confirm the event is `workflow_dispatch`. Check **Validate monorepo** for Ubuntu, runtime versions, cache hit or miss, frozen installation, all validation steps and fresh Node and Jest tasks. Check cache reuse on a later eligible run with unchanged inputs.
 3. Check the job summary and download the seven-day Jest artifact. Verify all six workspace paths and reports against the [artifact checklist](TESTING_STRATEGY.md#ci-coverage-artifact). Record the run URL, commit, event, job result and artifact inspection. Keep unobserved events or failures open.
 4. Only after reliable hosted checks, consider requiring **Validate monorepo** for `main` under separate owner approval. No branch protection change is part of this workflow.
 

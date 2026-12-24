@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.9 is complete. [GitHub Actions CI](../../.github/workflows/ci.yml) is implemented and locally validated in Phase 2.10.1. Phase 2.10.2 awaits [owner-supervised hosted verification](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github). The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.10 is complete. [GitHub Actions CI](../../.github/workflows/ci.yml) is operational on `main`. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next product milestone** — Phase 2.11 — Frontend-Backend Integration and E2E Verification follows CI verification and requires separate approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.11 — Frontend and Backend Integration with Playwright is planned and has not started. It requires separate approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -37,7 +37,9 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 
 ## Validation
 
-- [Phase 2.10.1](COMPLETED_TASKS.md#completed-tasks--phase-2101) passed a clean offline frozen install, formatting, lint, type checking, production builds, 180 tests and local artifact checks. GitHub workflow acceptance, hosted execution, cache transfer and artifact delivery remain unverified.
+- [Phase 2.10.2](COMPLETED_TASKS.md#completed-tasks--phase-2102) verified a successful push run, a second successful job with pnpm cache restoration and delivery of the Jest artifact. All 24 remote coverage metrics matched the local baseline. [CI follow-up](PENDING_TASKS.md#ci-follow-up) remains non-blocking.
+
+- [Phase 2.10.1](COMPLETED_TASKS.md#completed-tasks--phase-2101) passed a clean offline frozen install, formatting, lint, type checking, production builds, 180 tests and local artifact checks.
 
 - [Phase 2.9](COMPLETED_TASKS.md#completed-tasks--phase-29) passed 46 Node regressions, 45 Jest tests and 89 separate security tests. Local CI-style execution produced [Jest coverage](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) for 52 source files across six workspaces. The separate Redis integration check was unchanged and was last run in Phase 2.8.
 

@@ -18,7 +18,7 @@ Phase 2.4.2–2.4.4 implementation note: the dashboard uses Tailwind CSS 4.3.5 w
 
 **Phase 2.9** — The [testing stack](TESTING_STRATEGY.md#runner-boundaries) adds development dependencies only. Jest and `@jest/globals` 30.2.0 provide typed tests, mocks, fake timers and built-in V8 coverage. Shared tooling uses esbuild 0.27.7 for ESM transforms with source maps. The API uses Supertest 7.2.2 and `@types/supertest` 6.0.3. Web uses `jest-environment-jsdom` 30.2.0 and Testing Library packages `react` 16.3.0, `dom` 10.4.1, `jest-dom` 6.9.1 and `user-event` 14.6.1. Node's test runner retains the existing regressions, including the Vite bundle check. Playwright remains planned for Phase 2.11.
 
-**Phase 2.10.1** — [GitHub Actions CI](../../.github/workflows/ci.yml) uses one Ubuntu 24.04 job with the repository Node and pnpm pins, a pnpm store cache and per-workspace Jest artifacts. The [hosted verification](DEVELOPMENT_GUIDELINES.md#owner-verification-on-github) remains pending.
+**Phase 2.10** — [GitHub Actions CI](../../.github/workflows/ci.yml) uses one Ubuntu 24.04 job with the repository Node and pnpm pins, a pnpm store cache and per-workspace Jest artifacts. [Hosted verification](../../development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) confirmed push execution, cache restoration and artifact delivery.
 
 On a 16 GB host the container memory caps total 1.25 GiB. PostgreSQL gets 768 MiB and Redis gets 512 MiB. Redis limits its dataset and counted overhead to 192 MiB, leaving 320 MiB for allocator overhead, persistence buffers and copy-on-write during rewrites. This margin reduces risk without guaranteeing that every workload fits. CPU usage has no fixed quota. Monitor volume growth separately.
 

@@ -1,8 +1,10 @@
 # MediaForge AI
 
+[![CI](https://github.com/rahat6713/mediaforge-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rahat6713/mediaforge-ai/actions/workflows/ci.yml)
+
 MediaForge AI is a local-first multimedia creation and workflow orchestration platform in development. Its design combines deterministic media tools with optional local AI models and consent-based external providers.
 
-> **Project status** — Implemented through Phase 2.8. A standalone BullMQ worker doubles integers for a local queue demonstration. The Express API provides service identity, process liveness and PostgreSQL and Redis readiness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Frontend integration, application data models, user authentication, durable business jobs, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
+> **Project status** — Phase 2.10 is complete. GitHub Actions CI is operational on `main`. A standalone BullMQ worker doubles integers for a local queue demonstration. The Express API provides service identity, process liveness and PostgreSQL and Redis readiness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Frontend integration, application data models, user authentication, durable business jobs, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
 
 ## Vision
 
@@ -52,9 +54,9 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure, dependency checks and an independent queue worker. Phase 2.9 added automated testing. **Phase 2.10.1** added [GitHub Actions CI](.github/workflows/ci.yml) and passed local checks. Owner-supervised GitHub execution remains pending in **Phase 2.10.2**. Frontend integration and Playwright follow in [Phase 2.11](docs/product/ROADMAP.md).
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure, dependency checks and an independent queue worker. Phase 2.9 added automated testing. **Phase 2.10** added [GitHub Actions CI](.github/workflows/ci.yml). [Owner-supervised runs](development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) verified push execution, cache restoration and coverage delivery. [Phase 2.11 — Frontend and Backend Integration with Playwright](docs/product/ROADMAP.md) is next and has not started.
 
-CI runs on pushes to `main`, pull requests targeting `main` and manual dispatch. One Ubuntu job checks the frozen install, formatting, lint, types, builds, Node and Jest tests, security regressions and [Jest coverage reports](docs/engineering/TESTING_STRATEGY.md#ci-coverage-artifact). See [local reproduction and hosted verification](docs/engineering/DEVELOPMENT_GUIDELINES.md#continuous-integration).
+CI is configured for pushes to `main`, pull requests targeting `main` and manual dispatch. One Ubuntu job checks the frozen install, formatting, lint, types, builds, Node and Jest tests, security regressions and [Jest coverage reports](docs/engineering/TESTING_STRATEGY.md#ci-coverage-artifact). See [local reproduction and hosted verification](docs/engineering/DEVELOPMENT_GUIDELINES.md#continuous-integration).
 
 ## Development Tooling
 

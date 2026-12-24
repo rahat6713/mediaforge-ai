@@ -20,12 +20,18 @@ Phase 2.11 and later product milestones have not started. Phase 0 approval accep
 - Preserve Copilot metadata despite the bundled strict skill validator rejecting its extra keys. Live hook timeout, crash and exit-code behavior remain unverified. Repeat [trust and enforcement checks](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check) after registration or executable changes.
 - [MCP limitations](COMPLETED_TASKS.md#development-tooling--c4-mcp-compatibility) include unverified GitHub credential permissions and write denial, incomplete code search and variable Context7 documentation coverage. These do not block C4 closure.
 
+## CI follow-up
+
+[Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. These items are non-blocking.
+
+- Confirm the `pull_request` trigger on the next genuine pull request targeting `main`.
+- Confirm `workflow_dispatch` from [GitHub run metadata](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github) when available. The second successful job has no confirmed event type.
+- Consider branch protection after verifying reliable pull request checks and obtaining owner approval.
+- Consider optional per-workspace regression thresholds once the [Jest baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) is stable across comparable runs.
+
 ## Next planned product work
 
-Phase 2.9 is complete. [Phase 2.10.1](COMPLETED_TASKS.md#completed-tasks--phase-2101) is implemented and locally validated. The [Phase 2 roadmap](../../docs/product/ROADMAP.md) keeps hosted verification separate.
-
-- **2.10.2** — Complete [owner-supervised GitHub Actions verification](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github). Record run evidence, cache behavior and downloaded artifact contents. Review [Jest coverage gaps](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) before selecting thresholds.
-- **2.11** — Frontend-Backend Integration and E2E Verification with Playwright.
+- **2.11** — [Frontend and Backend Integration with Playwright](../../docs/product/ROADMAP.md) is the next planned milestone and has not started.
 - **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
 
 Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.

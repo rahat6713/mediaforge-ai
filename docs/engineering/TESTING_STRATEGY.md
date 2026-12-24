@@ -38,7 +38,7 @@ DOM tests check accessible names, keyboard and menu interaction, local attachmen
 
 ### Jest coverage baseline
 
-Phase 2.9 measured these percentages using Jest's V8 provider under Node 24.24.0. Each workspace writes `coverage/index.html`, `coverage/lcov.info` and `coverage/coverage-summary.json`. Turbo records `coverage/**` as task output. Git, ESLint and Prettier ignore those reports.
+Phase 2.9 measured these percentages using Jest's V8 provider under Node 24.24.0. The [Phase 2.10.2 artifact inspection](../../development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) confirmed all 24 coverage percentages. Test counts in the table are local. Each workspace writes `coverage/index.html`, `coverage/lcov.info` and `coverage/coverage-summary.json`. Turbo records `coverage/**` as task output. Git, ESLint and Prettier ignore those reports.
 
 | Workspace | Node tests | Jest tests | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|---:|---:|
@@ -51,7 +51,7 @@ Phase 2.9 measured these percentages using Jest's V8 provider under Node 24.24.0
 
 LCOV and the JSON summaries include all 52 eligible files across the six `src` trees. The selection includes JS, JSX, TS and TSX and excludes type declarations. The API dependency loader and PostgreSQL and Redis adapters, web entry point, and worker main and demo entry points have zero Jest line coverage. Node regressions exercise some of these paths independently. Their execution, security checks and live Redis checks contribute no coverage to this table.
 
-V8 reports matching line and statement percentages here. Executing a schema declaration does not exercise every possible input. This initial baseline has no enforced threshold. Review changes against it and establish per-workspace gates once comparable runs demonstrate stability.
+V8 reports matching line and statement percentages here. Executing a schema declaration does not exercise every possible input. This initial baseline has no enforced threshold. Review changes against it and consider per-workspace gates once comparable runs demonstrate stability.
 
 ### CI coverage artifact
 
