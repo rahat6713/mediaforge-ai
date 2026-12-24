@@ -12,7 +12,7 @@
 
 ## Not Started
 
-Work beyond Phase 2.8 — BullMQ Worker Foundation remains pending. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
+Work beyond Phase 2.9 — Automated Testing Infrastructure remains pending. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
 
 ## Development tooling compatibility
 
@@ -22,9 +22,10 @@ Work beyond Phase 2.8 — BullMQ Worker Foundation remains pending. Phase 0 appr
 
 ## Next planned product work
 
-**Phase 2.9 — Automated Testing Infrastructure** is the next product milestone. Work has not started and requires owner approval. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
+Phase 2.9 awaits owner review. **Phase 2.10 — GitHub Actions CI** is the next product milestone on the [Phase 2 roadmap](../../docs/product/ROADMAP.md). It requires separate approval and has not started.
 
-- **2.10–2.11** — Continuous Integration Foundation and Frontend-Backend Integration and E2E Verification.
+- **2.10** — Integrate installation, lint, type checks, builds, `corepack pnpm test:ci` and separate security regressions in GitHub Actions. Review [Jest coverage gaps](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) before selecting thresholds.
+- **2.11** — Frontend-Backend Integration and E2E Verification with Playwright.
 - **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
 
 Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.

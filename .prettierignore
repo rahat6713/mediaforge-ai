@@ -4,3 +4,5 @@ SECURITY.md
 docs/**
 development/**
 scripts/hooks/**
+
+**/coverage/**

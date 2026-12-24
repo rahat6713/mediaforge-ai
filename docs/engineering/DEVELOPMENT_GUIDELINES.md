@@ -105,6 +105,14 @@ Use the root commands `corepack pnpm dev`, `corepack pnpm typecheck`, `corepack 
 
 Shared packages have no live compiler. Stop and restart the root dev command after editing shared source. Direct package scripts such as `corepack pnpm --filter @mediaforge/api dev` bypass Turbo. Before using them on a fresh checkout or after shared edits, run `corepack pnpm build --filter=@mediaforge/config --filter=@mediaforge/contracts --filter=@mediaforge/server-config` and restart any consumers.
 
+## Automated testing
+
+Use `corepack pnpm test` for the full workspace suite. Root filters such as `corepack pnpm test --filter=@mediaforge/worker` retain shared build ordering. Use `corepack pnpm test:unit` for Jest alone or `corepack pnpm test:watch --filter=@mediaforge/web` during UI work. The watch command is opt-in.
+
+Place new typed Jest cases in `test/*.spec.ts` or `test/*.spec.tsx` beside workspace-local helpers. Import test APIs from `@jest/globals` and use accessible queries for React interactions. Keep existing Node regressions in `test/*.test.mjs`. Run `corepack pnpm typecheck` because the test transform only transpiles source.
+
+Use `corepack pnpm test:coverage` to inspect Jest coverage locally. For a fresh verification run `corepack pnpm test:ci` and `corepack pnpm security:test` separately. The [testing strategy](TESTING_STRATEGY.md#current-focused-checks) describes individual commands, mock cleanup, coverage gaps and the opt-in Redis check.
+
 ## Backend API Foundation
 
 Complete [local setup](#local-infrastructure) once. Reuse the existing files on initialized hosts. Choose one startup method from the repository root.

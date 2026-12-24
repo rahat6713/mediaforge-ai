@@ -1,0 +1,7 @@
+{
+  "extends": "@mediaforge/tooling/typescript/node",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["test/**/*.ts"]
+}

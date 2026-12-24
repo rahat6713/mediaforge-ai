@@ -22,11 +22,13 @@
     },
     "@mediaforge/contracts#test": {
       "dependsOn": ["build"],
-      "outputs": []
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**"]
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": []
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**"]
     },
     "@mediaforge/api#dev": {
       "dependsOn": ["^build"],
@@ -79,6 +81,24 @@
         "QUEUE_COMPLETED_AGE_SECONDS",
         "QUEUE_FAILED_AGE_SECONDS"
       ]
+    },
+    "test:node": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@mediaforge/contracts#test:node": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
+    "test:unit": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**"],
+      "outputs": []
+    },
+    "test:coverage": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**"],
+      "outputs": ["coverage/**"]
     }
   }
 }

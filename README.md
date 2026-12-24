@@ -52,7 +52,7 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure, dependency checks and an independent queue worker. **Phase 2.9 — Automated Testing Infrastructure** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers testing, CI and integration before Phase 3 — Database Models and Authentication.
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure, dependency checks and an independent queue worker. **Phase 2.9 — Automated Testing Infrastructure** is implemented and locally verified, pending owner review. **Phase 2.10 — GitHub Actions CI** is next on the [roadmap](docs/product/ROADMAP.md) and requires separate approval.
 
 ## Development Tooling
 
@@ -62,7 +62,9 @@ Follow [runtime selection](docs/engineering/DEVELOPMENT_GUIDELINES.md#runtime-se
 - `corepack pnpm format:check` verifies scoped source and configuration formatting.
 - `corepack pnpm format` formats the same scoped paths.
 - `corepack pnpm typecheck` and `corepack pnpm build` run the shared package and application tasks through Turborepo.
-- `corepack pnpm test` runs focused Node tests for contracts, configuration, HTTP responses, browser bundling and the worker.
+- `corepack pnpm test` runs the Node regressions and Jest suites. Use `corepack pnpm test --filter=@mediaforge/web` to scope a run. Some tests need temporary loopback listeners and child processes. No Docker services or owner credentials are required.
+- `corepack pnpm test:unit` runs Jest, including Supertest and React interactions. `corepack pnpm test:watch` watches for changes.
+- `corepack pnpm test:coverage` generates per-workspace Jest reports. `corepack pnpm test:ci` forces a non-interactive run of Node regressions and Jest with coverage. See the [testing strategy](docs/engineering/TESTING_STRATEGY.md#current-focused-checks) for commands, fixtures and measured coverage.
 - `corepack pnpm security:test` runs the existing security-hook regression suite independently.
 - `corepack pnpm dev` builds shared dependencies and starts the API and web app. Start the worker separately. Restart this command after shared source changes. The web server uses `http://127.0.0.1:5173` with strict port selection.
 - `corepack pnpm dev --filter=@mediaforge/web` starts only the React app and builds its shared dependencies first.

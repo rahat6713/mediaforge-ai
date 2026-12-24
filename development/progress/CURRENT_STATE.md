@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.8 — BullMQ Worker Foundation is implemented and verified locally, pending owner review. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.9 — Automated Testing Infrastructure is implemented and verified locally, pending owner review. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next product milestone** — Phase 2.9 — Automated Testing Infrastructure has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.10 — GitHub Actions CI has not started and requires owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -36,6 +36,8 @@ Copilot runs the shared guard directly. Codex verifies both executable checksums
 Approval of the Phase 0 architectural baseline accepts the documented architectural direction and roadmap, not application functionality. The API foundation and dashboard interface do not imply integrated data, media processing, or AI generation services. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
 
 ## Validation
+
+- [Phase 2.9](COMPLETED_TASKS.md#completed-tasks--phase-29) passed 46 Node regressions, 45 Jest tests and 89 separate security tests. Local CI-style execution produced [Jest coverage](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) for 52 source files across six workspaces. The separate Redis integration check was unchanged and was last run in Phase 2.8.
 
 - [Phase 2.8](COMPLETED_TASKS.md#completed-tasks--phase-28) passed 46 workspace tests, 89 security regressions and the separate disposable Redis integration test. The worker processed pending work after a clean restart. Crash-induced redelivery remains untested.
 

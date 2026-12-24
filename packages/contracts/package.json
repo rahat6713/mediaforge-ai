@@ -11,8 +11,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --test test/*.test.mjs"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "corepack pnpm test:node && corepack pnpm test:unit",
+    "test:node": "node --test test/*.test.mjs",
+    "test:unit": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --ci --runInBand --config ../../packages/tooling/jest.config.mjs",
+    "test:coverage": "corepack pnpm test:unit --coverage"
   },
   "dependencies": {
     "zod": "3.25.76"

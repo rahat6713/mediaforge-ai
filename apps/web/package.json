@@ -7,9 +7,12 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --test test/*.test.mjs",
-    "lint": "eslint src vite.config.ts --max-warnings=0"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "corepack pnpm test:node && corepack pnpm test:unit",
+    "lint": "eslint src vite.config.ts --max-warnings=0",
+    "test:node": "node --test test/*.test.mjs",
+    "test:unit": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --ci --runInBand",
+    "test:coverage": "corepack pnpm test:unit --coverage"
   },
   "dependencies": {
     "@mediaforge/config": "workspace:*",
@@ -33,9 +36,14 @@
   "devDependencies": {
     "@mediaforge/contracts": "workspace:*",
     "@mediaforge/tooling": "workspace:*",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "5.2.0",
+    "jest-environment-jsdom": "30.2.0",
     "typescript": "5.9.3",
     "vite": "7.3.8"
   }

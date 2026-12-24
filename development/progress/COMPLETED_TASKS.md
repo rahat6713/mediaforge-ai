@@ -159,6 +159,13 @@
 - [x] Ran the [isolated Redis check](../../apps/worker/test/redis.integration.mjs). Verified source startup, CLI submission, retained duplicates including changed payloads, independent results, compiled restart with pending work, retry success on attempt two, exhaustion at three and one attempt each for permanent and malformed jobs. Peak concurrency reached two.
 - [x] Verified both shutdown signals, active-job drain and return to the observer connection alone. Confirmed removal of the disposable container. No owner services were changed. Forced crash recovery and durable business idempotency remain outside this verification.
 
+# Completed Tasks — Phase 2.9
+
+- [x] Added [shared ESM Jest tooling](../../packages/tooling/jest.config.mjs), strict test type checks, Supertest, React Testing Library and isolated fixtures. Application source, runtime dependencies, security hooks and the live Redis command stayed unchanged.
+- [x] Passed `corepack pnpm test:ci` and an uncached `corepack pnpm test --force` on the recovered working tree. Both runs passed the same 46 Node and 45 Jest cases. The separate `corepack pnpm security:test` run passed all 89 cases outside the sandbox. The combined count is 180 unique tests with zero failures or skips.
+- [x] Verified the [Jest coverage baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline), terminal summaries, HTML reports and LCOV for all six workspaces. All 52 eligible sources were represented, including six with zero Jest line coverage.
+- [x] Verified workspace builds including the Vite production bundle, type checks, repository and web lint, formatting, watch startup for config and offline frozen-lockfile consistency against isolated manifest copies. No reinstall or live infrastructure check was needed during recovery.
+
 # Development tooling — C2 implementation
 
 - [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.
