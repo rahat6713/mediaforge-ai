@@ -1,0 +1,11 @@
+{
+  "extends": "@mediaforge/tooling/typescript/node",
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2023", "DOM"],
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts"]
+}

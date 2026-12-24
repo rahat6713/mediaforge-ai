@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.4.5 dashboard refinement and focused browser verification completed. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.5 — Shared Contracts and Configuration is implemented and verified. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next active product milestone** — Phase 2.5 — Shared Contracts and Configuration has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.6 — Docker Compose and Local Infrastructure has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -27,7 +27,7 @@
 
 ## Implementation boundaries
 
-Phases 2.1–2.4.5 provide the workspace, shared tooling, API foundation and demonstration dashboard. Shared application contracts, frontend-to-API communication, local database and queue infrastructure, schemas/migrations, authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
+Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Environment access stays inside each application. Frontend-to-API communication, local database and queue infrastructure, database schemas/migrations, authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
 
 Copilot runs the shared guard directly. Codex verifies both executable checksums and uses a PreToolUse adapter to normalize inputs for the same policy. Enforcement depends on a trusted, active hook in the actual runtime. See [activation, verification and limitations](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#security-hook-verification).
 
@@ -36,6 +36,8 @@ Copilot runs the shared guard directly. Codex verifies both executable checksums
 Approval of the Phase 0 architectural baseline accepts the documented architectural direction and roadmap, not application functionality. The API foundation and dashboard interface do not imply integrated data, media processing, or AI generation services. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
 
 ## Validation
+
+- [Phase 2.5](COMPLETED_TASKS.md#completed-tasks--phase-25) passed 18 focused tests, including five loopback HTTP checks and browser bundling. Clean offline builds and type checks passed. Restart the [root dev command](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#shared-packages-and-development-builds) after shared edits.
 
 - All 32 required documentation files exist.
 - Relative Markdown link targets resolve within the repository (local read-only check after Phase 0.2 edits).

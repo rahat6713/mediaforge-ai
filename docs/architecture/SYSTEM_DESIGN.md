@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed architecture for future implementation. It does not describe running services or installed dependencies.
+The architecture is proposed except where an implementation is explicitly identified. See [current state](../../development/progress/CURRENT_STATE.md) for delivery status.
 
 ## Architectural Style
 
@@ -230,7 +230,11 @@ PostgreSQL and Redis remain shared initially. Scale independent workers before i
 
 ## API and Persistence Guidance
 
-REST endpoints use `/api/v1`; OpenAPI is the contract source. Every request has a server-issued or validated request ID; a correlation ID is propagated through API, outbox, queue, worker, provider call, and SSE. Use a stable, machine-readable error envelope with retryability. Example plan-execution request (after any required external-inference consent and separate plan approval):
+**Implemented in Phase 2.5.** [Shared Zod schemas](../../packages/contracts/src/responses.ts) define the current wire format. `GET /api/v1` and `GET /health/live` return `{ success: true, data }`. Failures contain only `error` at the top level. Its required fields are `code`, `message`, `requestId`, `correlationId`, `retryable` and `details`. The API generates `X-Request-ID` for each request and copies it into errors. Correlation IDs are currently null. Details default to null and may contain client-safe JSON.
+
+Both applications use [shared URL validation](../../packages/config/src/index.ts). Each application owns its environment access, defaults and failure policy. Future workers should supply their own inputs and keep private settings out of shared modules. The dashboard remains disconnected.
+
+**Planned direction.** REST endpoints use `/api/v1` with OpenAPI as the intended contract source. Propagate correlation IDs through the API, outbox, queue, worker, provider call and SSE. The following plan-execution example assumes any required external-inference consent and separate plan approval.
 
 ```http
 POST /api/v1/executions

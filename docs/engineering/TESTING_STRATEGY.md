@@ -1,5 +1,15 @@
 # Testing Strategy
 
+## Current focused checks
+
+Run `corepack pnpm test` from the root. Add `--force` to bypass Turbo's cache. Node's built-in runner covers the following boundaries.
+
+- [Contracts](../../packages/contracts/test/) validate success payloads, endpoint literals, required error fields and nullable metadata using the compiled public exports.
+- [API](../../apps/api/test/) checks environment defaults, coercion and invalid inputs. HTTP tests bind a temporary loopback port and compare real 200, 400, 404 and 413 responses with the schemas. The runner needs permission to listen on `127.0.0.1`.
+- [Web](../../apps/web/test/) checks public URL fallback and normalization. An in-memory Vite build verifies browser bundling of configuration and contracts independently of the disconnected dashboard.
+
+The broader test infrastructure remains planned for Phase 2.9.
+
 ## Test Pyramid
 
 - Schema and pure function unit tests.

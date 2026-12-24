@@ -20,9 +20,13 @@
       "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**"],
       "outputs": []
     },
+    "@mediaforge/contracts#test": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": ["coverage/**"]
+      "outputs": []
     }
   }
 }

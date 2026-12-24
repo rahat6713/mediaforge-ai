@@ -1,3 +1,4 @@
+import type { ErrorResponse } from "@mediaforge/contracts";
 import type { RequestHandler } from "express";
 
 export const notFound: RequestHandler = (request, response) => {
@@ -11,5 +12,5 @@ export const notFound: RequestHandler = (request, response) => {
       retryable: false,
       details: null,
     },
-  });
+  } satisfies ErrorResponse);
 };

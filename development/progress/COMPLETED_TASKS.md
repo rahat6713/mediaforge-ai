@@ -129,6 +129,13 @@
 - [x] Fixed confirmed fullscreen offset by separating dashboard positioning from the fullscreen player and resetting transform plus individual translate/rotate/scale properties. Browser-verified viewport-sized centered fullscreen playback, controls, pause/resume/seeking, time preservation, fullscreen-button and Escape exits, and repeated entry/exit at desktop (1366×768), tablet (768×1024), and mobile (390×844) viewports; no console or page errors.
 - [x] Recorded remaining manual assistive-technology and contrast review as pending. No full WCAG conformance claim is made. Final builds and typechecks ran under Node 24.24.0 after an earlier preliminary Node 20 check.
 
+# Completed Tasks — Phase 2.5
+
+- [x] Added private ESM packages `@mediaforge/contracts` and `@mediaforge/config` with declaration output. The API checks its existing responses against inferred Zod types. Both applications share URL parsing and keep environment access local. Web contract consumption is confined to validation.
+- [x] Verified the frozen lockfile with a clean offline installation, build and type check under Node 24.24.0 and pnpm 10.34.10. The temporary project needed permission to register with the local pnpm store. Repository and web lint and scoped Prettier checks passed.
+- [x] Passed all 18 [focused tests](../../docs/engineering/TESTING_STRATEGY.md#current-focused-checks) with Turbo's cache bypassed. Five contract, five API configuration, five HTTP and three web checks passed. The sandbox denied local listening with `EPERM`, so the suite ran outside it. Verified both 200 responses and the 404, malformed JSON 400 and oversized body 413 errors.
+- [x] Confirmed invalid compiled API startup exits 1 with field names only. Checked browser TypeScript consumption and inspected generated dashboard JavaScript for server configuration markers. UI behavior and assets were unchanged. No new visual testing or frontend API connection was included.
+
 # Development tooling — C2 implementation
 
 - [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.

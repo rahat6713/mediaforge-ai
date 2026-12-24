@@ -30,13 +30,24 @@ corepack pnpm --version
 
 Expect Node.js 24.24.0 and pnpm 10.34.10 before development or verification. Use `corepack pnpm` in place of bare `pnpm` in the examples below. Leave the global default unchanged.
 
+## Shared packages and development builds
+
+Declare internal dependencies with `workspace:*` and import only package names. Both packages expose ESM and declarations from `dist`. Keep application and framework imports out of shared code.
+
+- Define API response schemas in `@mediaforge/contracts` and derive types with `z.infer`. Use `successResponseSchema(payloadSchema)` to retain the payload type. Check typed producers with `satisfies` and parse untrusted responses at the consumer boundary. Never return raw validation errors.
+- Pass individual values to `parseHttpBaseUrl` from `@mediaforge/config`. It accepts HTTP(S) URLs without credentials, queries or fragments. The API additionally requires a root path for CORS origins and fails startup on invalid settings. Web base URLs may include a path. Invalid or absent values fall back to `http://127.0.0.1:3000`.
+
+Use the root commands `corepack pnpm dev`, `corepack pnpm typecheck`, `corepack pnpm build` and `corepack pnpm test`. Turbo builds shared dependencies first. To target one app, put the filter **after** the root task, for example `corepack pnpm dev --filter=@mediaforge/web`.
+
+Shared packages have no live compiler. Stop and restart the root dev command after editing shared source. Direct package scripts such as `corepack pnpm --filter @mediaforge/api dev` bypass Turbo. Before using them on a fresh checkout or after shared edits, run `corepack pnpm build --filter=@mediaforge/config --filter=@mediaforge/contracts` and restart any consumers.
+
 ## Backend API Foundation
 
-Use Node.js 24.24.0 and pnpm 10.34.10 through Corepack for the repository-selected runtime. The API package in `apps/api` uses `pnpm --filter @mediaforge/api dev`, `build`, `start`, and `typecheck`. Keep environment values in approved environment references or the non-secret `.env.example`; the local default host is loopback. The foundation exposes `GET /api/v1` and `GET /health/live`; do not add readiness claims or dependency infrastructure before their implementation phases.
+Use `corepack pnpm dev --filter=@mediaforge/api` for the API in `apps/api`. The [API example](../../apps/api/.env.example) lists safe defaults. The local host defaults to loopback. The foundation exposes `GET /api/v1` and `GET /health/live`. Dependency readiness is planned separately.
 
 ## Frontend Application Foundation
 
-The React package is `@mediaforge/web` in `apps/web`. Use `pnpm --filter @mediaforge/web dev` for localhost development, `typecheck` and `build` for TypeScript/Vite validation, `lint` for frontend linting, and `preview` for production preview. The development server binds to `127.0.0.1:5173` and rejects a port conflict instead of silently changing ports. Browser-visible configuration belongs in `VITE_*` values and must contain no secrets.
+The React package is `@mediaforge/web` in `apps/web`. Use the filtered root tasks above for development, type checking and builds. Use the package's `lint` and `preview` scripts for frontend linting and production preview. The development server binds to `127.0.0.1:5173` and rejects a port conflict. Only [`VITE_API_BASE_URL`](../../apps/web/.env.example) is declared for application use. Keep all `VITE_*` values free of secrets. The default API CORS origin still uses `localhost`. Reconcile the origins when connecting the dashboard in Phase 2.11.
 
 The frontend uses Tailwind CSS and shadcn-style reusable components under `src/components/ui`. Feature UI belongs under `src/features`; layout belongs under `src/components/layout`; navigation data and demonstration fixtures must remain isolated and clearly identified as sample data. Local visual assets belong in `src/assets` with source and license documentation.
 

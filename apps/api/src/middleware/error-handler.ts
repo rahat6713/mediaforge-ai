@@ -1,3 +1,4 @@
+import type { ErrorMetadata, ErrorResponse } from "@mediaforge/contracts";
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../errors/app-error.js";
 
@@ -18,7 +19,7 @@ export function createErrorHandler(): ErrorRequestHandler {
     let code = "INTERNAL_SERVER_ERROR";
     let message = "An unexpected error occurred.";
     let retryable = false;
-    let details: unknown = null;
+    let details: ErrorMetadata["details"] = null;
 
     if (error instanceof AppError) {
       statusCode = error.statusCode;
@@ -49,6 +50,6 @@ export function createErrorHandler(): ErrorRequestHandler {
         retryable,
         details,
       },
-    });
+    } satisfies ErrorResponse);
   };
 }

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-The owner approved Phase 0 and accepted Phase 1. Phase 2 is implemented through 2.4.5, with manual accessibility checks pending. Phase 2.5 is the next planned product work after development tooling compatibility and owner approval.
+The owner approved Phase 0 and accepted Phase 1. Phase 2 is implemented through 2.5, with manual accessibility checks pending. Phase 2.6 awaits owner approval.
 
 ## Incremental Releases
 
@@ -45,6 +45,7 @@ Phase 2 builds on Phase 1. Its goal is a reproducible local workspace with clear
   - **2.4.3 — Application shell and navigation.** Responsive navigation, search and menus.
   - **2.4.4 — Cinematic dashboard.** Media showcase, prompt composer, Quick Create and sample activity.
   - **2.4.5 — Responsive refinement and implementation verification.** Browser, interaction and local playback checks completed. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
+- **2.5 — Shared Contracts and Configuration.** Browser-safe Zod response schemas, inferred API types, shared URL validation, separate server and public settings, and focused contract and configuration checks.
 
 ### Planned
 
@@ -52,8 +53,7 @@ Each step requires owner approval before implementation.
 
 | Phase | Scope |
 |---|---|
-| **2.5 — Shared Contracts and Configuration** | Define browser-safe API contracts with Zod runtime validation and inferred TypeScript types. Integrate existing API responses, separate public and server configuration, and share utilities only where justified. |
-| **2.6 — Local Infrastructure** | Configure Docker Compose, PostgreSQL and Redis with local persistence and development configuration. Defer application models and authentication to Phase 3. |
+| **2.6 — Docker Compose and Local Infrastructure** | Configure Docker Compose, PostgreSQL and Redis with local persistence and development configuration. Defer application models and authentication to Phase 3. |
 | **2.7 — Infrastructure Readiness** | Verify PostgreSQL and Redis connectivity, expose dependency health through readiness endpoints and handle failures while keeping process liveness separate. |
 | **2.8 — Background Worker Foundation** | Introduce an independent BullMQ worker with Redis connectivity, lifecycle management and graceful shutdown. Use a safe demonstration job where appropriate. Phase 7 retains durable media job orchestration. |
 | **2.9 — Automated Testing Foundation** | Establish Jest, Supertest and React Testing Library coverage for API, web and relevant shared packages. Include logging and graceful shutdown regressions where appropriate. |

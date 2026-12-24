@@ -12,7 +12,7 @@
 
 ## Not Started
 
-Beyond the verified Phase 2.4.5 dashboard refinement, remaining application features are pending. Phase 0 approval accepts the documented direction only; it does not claim that all planned application functionality has been implemented. Phase 1 development tooling and security automation are completed and owner-accepted.
+Work beyond Phase 2.5 — Shared Contracts and Configuration remains pending. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
 
 ## Development tooling compatibility
 
@@ -22,9 +22,9 @@ Beyond the verified Phase 2.4.5 dashboard refinement, remaining application feat
 
 ## Next planned product work
 
-**Phase 2.5 — Shared Contracts and Configuration** is the next active product-development milestone. Work has not started and requires owner approval. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
+**Phase 2.6 — Docker Compose and Local Infrastructure** is the next product milestone. Work has not started and requires owner approval. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
 
-- **2.6–2.8** — Local Infrastructure, Infrastructure Readiness and Background Worker Foundation.
+- **2.7–2.8** — Infrastructure Readiness and Background Worker Foundation.
 - **2.9–2.11** — Automated Testing Foundation, Continuous Integration Foundation and Frontend-Backend Integration and E2E Verification.
 - **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
 

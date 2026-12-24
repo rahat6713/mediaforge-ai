@@ -1,3 +1,4 @@
+import type { ApiInfoResponse } from "@mediaforge/contracts";
 import { Router } from "express";
 
 export const apiRouter = Router();
@@ -9,5 +10,5 @@ apiRouter.get("/", (_request, response) => {
       service: "mediaforge-api",
       version: "v1",
     },
-  });
+  } satisfies ApiInfoResponse);
 });

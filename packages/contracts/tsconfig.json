@@ -1,0 +1,10 @@
+{
+  "extends": "@mediaforge/tooling/typescript/node",
+  "compilerOptions": {
+    "types": [],
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts"]
+}

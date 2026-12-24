@@ -16,6 +16,8 @@ Until a private reporting channel is established, do not publish exploitable det
 - Media processing is executed through allowlisted parameters and controlled workers.
 - AI output is treated as untrusted data and never interpreted as shell commands.
 - Secrets are supplied by environment or secret managers and never logged or committed.
+- Treat every `VITE_*` value as public. Only `VITE_API_BASE_URL` is used by the web configuration. Keep server settings inside the API and pass individual values to shared validators. Never put secrets in a public URL, even if validation would reject it.
+- API configuration failures report field names only. Use only client-safe messages and details in application errors. Schema validation checks shape and cannot authorize access or redact sensitive content.
 - External provider calls require a matching cost and privacy policy plus explicit user permission.
 - Raw prompts, credentials, and confidential media must not appear in logs.
 

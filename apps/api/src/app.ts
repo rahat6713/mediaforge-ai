@@ -1,3 +1,4 @@
+import type { LivenessResponse } from "@mediaforge/contracts";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
@@ -107,7 +108,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
       data: {
         status: "live",
       },
-    });
+    } satisfies LivenessResponse);
   });
   app.use("/api/v1", apiRouter);
 

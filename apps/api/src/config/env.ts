@@ -1,3 +1,4 @@
+import { parseHttpBaseUrl } from "@mediaforge/config";
 import { z } from "zod";
 
 const nodeEnvSchema = z.enum(["development", "test", "production"]);
@@ -9,35 +10,11 @@ const portSchema = z.coerce
   .max(65535, "PORT must be at most 65535");
 
 const originSchema = z.string().transform((value, context) => {
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
+  const url = parseHttpBaseUrl(value);
+  if (!url || url.pathname !== "/") {
     context.addIssue({
       code: z.ZodIssueCode.custom,
-      message: "CORS origins must be valid URLs",
-    });
-    return z.NEVER;
-  }
-
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "CORS origins must use HTTP or HTTPS",
-    });
-    return z.NEVER;
-  }
-
-  if (
-    url.pathname !== "/" ||
-    url.search !== "" ||
-    url.hash !== "" ||
-    url.username !== "" ||
-    url.password !== ""
-  ) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "CORS origins must not include paths, credentials, query strings, or fragments",
+      message: "Expected an HTTP or HTTPS origin",
     });
     return z.NEVER;
   }

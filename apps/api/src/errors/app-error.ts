@@ -1,7 +1,9 @@
+import type { ErrorMetadata } from "@mediaforge/contracts";
+
 export class AppError extends Error {
   readonly statusCode: number;
   readonly code: string;
-  readonly details: unknown;
+  readonly details: ErrorMetadata["details"];
   readonly retryable: boolean;
 
   constructor(
@@ -9,7 +11,7 @@ export class AppError extends Error {
     options: {
       statusCode: number;
       code: string;
-      details?: unknown;
+      details?: ErrorMetadata["details"];
       retryable?: boolean;
     },
   ) {
