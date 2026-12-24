@@ -3,7 +3,7 @@
 **Repository:** mediaforge-ai  
 
 - **Product** — Phase 2.4.5 dashboard refinement and focused browser verification completed. Manual assistive-technology testing and the final contrast audit remain pending.
-- **Development tooling** — C2 native discovery found all six repository skills and the owner confirmed visibility in VS Code. Automatic selection remains unverified. C3 shell and patch checks passed in both Codex clients. Final C3 owner acceptance is pending. C4 covers GitHub and Context7 MCP compatibility. C5 covers custom reviewer compatibility and final migration verification.
+- **Development tooling** — C2 (skills), C3 (security hooks) and C4 (optional GitHub and Context7 MCP integration) are complete. Both Codex servers are disabled by default in the [example](../../.codex/config.toml.example). C5, custom reviewer compatibility and final migration verification, is next and awaits owner authorization.
 - **Next product implementation** — Phase 2.5 — Shared Contracts and Configuration, after the required compatibility work and owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
@@ -23,7 +23,7 @@
 - A preToolUse security guard and focused automated tests are implemented.
 - Three legacy implementation prompts were migrated to manually invoked skills.
 - Six repository Agent Skills are present, and four legacy prompt files were retired after verified external backup.
-- GitHub and Context7 MCP configurations were validated structurally.
+- Copilot GitHub and Context7 MCP configurations were validated structurally.
 
 ## Implementation boundaries
 
@@ -44,6 +44,7 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 - Owner approval of the architectural baseline is recorded.
 - Copilot single-hook runtime verification passed. The editor denied a protected synthetic file creation, the target remained absent and the Git inventory was unchanged.
 - The owner reported 5/5 live checks in the Codex CLI (C3.6) and 5/5 in the VS Code extension (C3.7). C3.8 passed 89/89 automated security tests, including eight additional patch regressions. See the [C3 evidence](COMPLETED_TASKS.md#development-tooling--c3-implementation) for scope and remaining uncertainties.
+- C4 owner-supervised checks verified authentication, connectivity and retrieval for both services. Codex exposed ten GitHub read tools and two Context7 tools. See the [C4 evidence and limitations](COMPLETED_TASKS.md#development-tooling--c4-mcp-compatibility) and [owner setup](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#optional-codex-mcp-setup). Direct MCP calls are outside PreToolUse coverage.
 - Diagnostic hook registration was removed. The Copilot configuration contains exactly one active preToolUse command.
 - A post-retirement generate-tests skill invocation was recognized and reported its repository SKILL.md source. The MediaForge Reviewer completed an independent pre-commit review and reported read-only restrictions when implementation was requested.
 - The independent review's blocking documentation findings were resolved in the final documentation correction.

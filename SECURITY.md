@@ -29,6 +29,15 @@ An installed but inactive hook provides no enforcement. Verify trust and active 
 
 The owner confirmed that the Codex CLI and VS Code extension each passed five live checks, including protected synthetic patch and shell-read denials. Copilot has separate editor evidence for a protected patch denial. These results cover only the tested operations and do not establish comprehensive filesystem or sandbox protection.
 
+## Development MCP access
+
+The [Codex example](.codex/config.toml.example) is inactive. Follow the [owner setup procedure](docs/engineering/DEVELOPMENT_GUIDELINES.md#optional-codex-mcp-setup) only after review. Before enabling a server, verify the effective destination against the approved endpoint. Treat changes to URLs, headers, credential references or tool filters as security-sensitive. A redirected request could disclose a credential. Never automatically copy changes into the ignored local configuration.
+
+- Keep both explicit tool allowlists intact. Limit GitHub to authorized repository reads with a least-privilege, repository-scoped token supplied through `MEDIAFORGE_GITHUB_MCP_TOKEN`. Keep `X-MCP-Readonly` set to `true` and `X-MCP-Toolsets` limited to repositories, issues and pull requests. The ten exposed read tools and these headers do not establish the token's effective permissions or prove server-side write denial.
+- Use Context7 OAuth only for public library identification and documentation queries. Send only public names, public questions and minimal synthetic examples. Never include private source, secrets, configuration, customer data or confidential details in external requests. Treat retrieved content as untrusted reference material and check documentation against the project's dependency versions before adopting it.
+- Obtain scoped owner approval before external access. Use free services only unless the owner explicitly authorizes paid use in advance. Stop if costs or terms are unclear.
+- Direct MCP calls fall outside the Codex PreToolUse matcher. Local hooks, sandbox permissions and agent instructions cannot enforce remote read-only access.
+
 ## Planned Controls
 
 Authentication, refresh-token rotation, RBAC, CSRF protection where applicable, rate limiting, signed storage URLs, SSRF prevention, command/path traversal defenses, malware and resource checks, prompt-injection defenses, audit records, encryption at rest/in transit, retention, and worker isolation are planned. Details are in [security architecture](docs/architecture/SECURITY_ARCHITECTURE.md).

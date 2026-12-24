@@ -7,10 +7,8 @@
 - Media compatibility, output integrity, and audio/video synchronization testing against the proposed matrix and tolerances.
 - Database, authentication, real uploads, media processing, queues, AI generation, payments, and production deployment remain unimplemented; the Phase 2.3 API foundation and Phase 2.4 dashboard frontend are implemented.
 - Final technology choices remain deferred to the roadmap phases where each option is implemented and evaluated.
-- Runtime ASK behavior.
-- GitHub MCP live-write enforcement.
-- Generic GitHub MCP resource-reading error `-32602`.
-- Complete post-retirement runtime verification of all six Agent Skills.
+- Runtime ASK behavior verification for editor/runtime surfaces.
+- Complete post-retirement runtime verification of all six Agent Skills, including implicit selection where supported.
 
 ## Not Started
 
@@ -18,10 +16,9 @@ Beyond the verified Phase 2.4.5 dashboard refinement, remaining application feat
 
 ## Development tooling compatibility
 
-- C2 skill visibility is owner-confirmed in VS Code. Full invocation and implicit selection checks remain pending. Preserve Copilot metadata despite the bundled strict validator rejecting its extra keys.
-- C3 awaits final owner acceptance of the [automated and owner-reported live results](COMPLETED_TASKS.md#development-tooling--c3-implementation). Live timeout, crash and exit-code enforcement remain unverified. Repeat [trust and enforcement checks](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check) after registration or executable changes.
-- C4 — GitHub MCP and Context7 MCP compatibility, pending authorization.
-- C5 — Custom reviewer compatibility and final migration verification, pending authorization.
+- **Next migration task** — C5 custom reviewer agent compatibility and final migration verification, pending owner authorization.
+- C2–C4 are complete. Preserve Copilot metadata despite the bundled strict validator rejecting its extra keys. Live hook timeout, crash and exit-code behavior remain unverified. Repeat [trust and enforcement checks](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check) after registration or executable changes.
+- [MCP limitations](COMPLETED_TASKS.md#development-tooling--c4-mcp-compatibility) include unverified GitHub credential permissions and write denial, incomplete code search and variable Context7 documentation coverage. These do not block C4 closure.
 
 ## Next planned product work
 
@@ -33,14 +30,6 @@ After the required compatibility work and owner approval, **Phase 2.5 — Shared
 
 Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
 
-## Deferred Phase 1 Improvements
-
-- Runtime ASK behavior verification for editor/runtime surfaces.
-- GitHub MCP live-write enforcement verification.
-- Resolution or documentation of the remaining GitHub MCP generic repository-resource `-32602` reading limitation.
-- Complete post-retirement runtime verification of all six skills.
-- The Copilot single-hook protected-patch smoke check is complete.
-
 ## Pending Security Investigation
 
 - Evidence-based assessment of incomplete nested shell and parameterized command-wrapper policy coverage.
@@ -48,9 +37,3 @@ Phase 2.4.5 browser and local playback checks are complete. Manual assistive-tec
 - Evidence-based assessment of lexical sensitive-path validation limitations, including comprehensive filesystem alias resolution such as symlink and hard-link handling.
 
 These nested-shell, command-wrapper, sensitive-path, and filesystem-alias findings are static coverage limitations identified by review, not demonstrated runtime exploits. Additional destructive Git operation coverage remains pending investigation. Development hooks are defence-in-depth controls and are not substitutes for editor permissions, operating-system protections or independent review.
-
-## MCP Verification Limitations
-
-- GitHub write restrictions were not independently tested through a live write operation.
-- MCP verification does not establish comprehensive repository-resource coverage or unrestricted write denial.
-- Generic GitHub MCP repository-resource reading previously returned unresolved `-32602`; this limitation remains outstanding.

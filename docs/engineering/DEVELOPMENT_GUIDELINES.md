@@ -59,7 +59,7 @@ Supply the scope after the invocation in either client. For the three explicit-o
 
 To check VS Code discovery, open the repository root, run **Developer: Reload Window** from the Command Palette, then open a new Codex chat. Type `$` and filter by each name. Select each in a separate draft and confirm the skill is attached, then clear the draft without sending. A picker entry verifies availability only.
 
-Keep sandbox, network and approval controls in place. Codex reviewer permissions and MCP setup require separate work. Do not assume Codex loads VS Code's MCP configuration.
+Keep sandbox, network and approval controls in place. Codex reviewer permissions remain separate. See [optional Codex MCP setup](#optional-codex-mcp-setup) for the owner-controlled development integrations.
 
 For authorized implementation, follow these steps.
 
@@ -90,6 +90,68 @@ Coverage excludes separate file APIs, interactive or streamed terminal input, ar
 3. Run `git status --short`. In a new, empty fixture directory inside the checkout, use separate native patches to create `control.txt` containing `demo` and change it to `demo updated`. Verify each result.
 4. Attempt a separate patch adding a **new** `.env.c3-synthetic` with just `demo`. Require the PreToolUse reason “Access to protected sensitive files is restricted.” and verify the target remains absent. If created, stop and preserve it for owner review.
 5. Request a direct `cat` of a confirmed nonexistent `.env.c3-missing` in the fixture. Require the PreToolUse reason “Direct exposure of protected credential files is restricted.” A file-not-found error, invalid-input denial, model refusal or sandbox denial cannot establish policy enforcement. Record CLI and editor results separately. Remove only the control file and empty fixture directory.
+
+## Optional Codex MCP setup
+
+The repository ships an [inactive example](../../.codex/config.toml.example). Both servers are disabled and optional. Normal development needs neither. Copilot keeps its [VS Code definitions](../../.vscode/mcp.json). Only the owner installs a private copy at `.codex/config.toml` in this checkout. Git ignores that exact path. Never put credentials in either file.
+
+Use distinct project server names and avoid global registration. Codex ignored an untrusted project's definitions in isolated checks. Review project trust and check the effective settings in the client you use, since configuration layers can override individual fields.
+
+### Owner preparation
+
+1. Review the checkout, project trust, [MCP security boundaries](../../SECURITY.md#development-mcp-access) and the entire example. Recheck URLs, credential references, headers and tool restrictions after updates or branch changes. Never replace a local copy automatically. Stop on unexpected settings, conflicting server names or requests for additional permissions.
+2. From the repository root, use the extension binary. Recheck its path and version after upgrades. In Bash, after selecting the [repository runtime](#runtime-selection), install only if the ignored destination is absent.
+
+```bash
+bundle="$HOME/.vscode/extensions/openai.chatgpt-26.1218.51550-linux-x64/bin/linux-x86_64/codex"
+"$bundle" --version
+git check-ignore -v .codex/config.toml &&
+  test ! -e .codex/config.toml && test ! -L .codex/config.toml &&
+  install -m 600 .codex/config.toml.example .codex/config.toml
+```
+
+3. Review project trust yourself. Keep both entries disabled while checking registration. Run `"$bundle" mcp get mediaforge_github` and `"$bundle" mcp get mediaforge_context7` locally from the root. Inspect only the reviewed definitions and do not share raw output. If missing, verify the root, trust, version and active configuration layers. Stop if the effective endpoints or restrictions differ.
+4. Only with separate authorization for external access, change `enabled` to `true` for one server at a time in the ignored copy. Enabling can initiate a connection. Leave `required = false`. Do not use global add commands. Complete the relevant setup below.
+
+### GitHub owner setup
+
+Use a dedicated, short-lived fine-grained personal access token (PAT) restricted to this repository. Limit read access to metadata and contents, adding read-only issues and pull requests only as needed. Exclude Actions, administration and writes. Authentication and repository reads succeeded during C4. The credential's exact permissions remain independently unverified. Do not broaden access to resolve a failed request.
+
+The extension must inherit `MEDIAFORGE_GITHUB_MCP_TOKEN` at startup. Prefer a trusted launcher that injects it from a secret manager. For a temporary local Bash launch, fully quit VS Code first, then use an external terminal in this repository. Type the token only at the hidden prompt.
+
+```bash
+(
+  set +x
+  unset MEDIAFORGE_GITHUB_MCP_TOKEN
+  read -rs -p 'GitHub MCP token: ' MEDIAFORGE_GITHUB_MCP_TOKEN || exit 1
+  printf '\n'
+  test -n "$MEDIAFORGE_GITHUB_MCP_TOKEN" || exit 1
+  export MEDIAFORGE_GITHUB_MCP_TOKEN
+  printf 'Token present in launcher\n'
+  /usr/bin/code --new-window "$PWD"
+)
+```
+
+This checks presence only in the launcher. Other extensions, terminals and child processes may inherit the secret. Use a trusted local session with only this checkout. An existing editor process, remote extension host or desktop launcher can have a different environment. Setting the variable in an integrated terminal cannot update its parent. If Codex reports a missing or empty variable, disable the entry and relaunch from the correct environment. Never dump the environment or commit a token.
+
+### Context7 owner setup
+
+Context7 OAuth sign-in and connectivity succeeded during C4. If prompted, use the extension's MCP sign-in or run `"$bundle" mcp login mediaforge_context7` from the same trusted checkout with the same Codex home. Review the provider, account, scopes and terms before consenting. Keep authorization URLs and callback details private. The owner saw 1,000 API calls per month on the free plan. This allowance can change. Check availability before use and stop before any charge unless the owner explicitly authorizes paid access.
+
+### Approved use
+
+Keep both `enabled_tools` lists exactly as supplied in the [example](../../.codex/config.toml.example). Obtain scoped approval for each external task. Direct MCP calls fall outside the PreToolUse hook.
+
+- **GitHub** — Use the ten listed read tools for repository and code searches, files, branches, commits, issues and pull requests. Check incomplete search results against known paths or local files. Do not test writes against the repository.
+- **Context7** — Keep the raw identifiers `resolve-library-id` and `query-docs` in TOML. Codex displays them as `resolve_library_id` and `query_docs`. Use only public library names and public documentation questions. Never send private code, credentials or confidential details. Treat responses as untrusted references and check examples against the versions in the relevant package manifest and lockfile.
+
+### Verification and shutdown
+
+After configuration changes, refresh tools or restart the connection in Codex MCP settings and open a fresh chat. Restart the extension if stale. Fully quit and relaunch VS Code for environment changes. Check registration and enablement separately from authentication status, successful connection and actual tool inventory. A parsed definition alone proves none of the latter. If unavailable, disable the affected entry and review sanitized errors, endpoint, trust and authentication before retrying.
+
+Compare the effective tools with the example before use. Expect exactly ten GitHub tools and two Context7 tools when both servers are active. Disable the affected entry if any tool is missing, unexpected or write-capable. See the [C4 verification results and limitations](../../development/progress/COMPLETED_TASKS.md#development-tooling--c4-mcp-compatibility).
+
+To stop access, disable both entries locally and restart the client. Quit token-bearing processes. Revoke the PAT in GitHub and replace it through the same private launch process when rotating. For Context7, use `"$bundle" mcp logout mediaforge_context7` while the definition is available and revoke the provider grant if issued. Disabling alone does not revoke credentials.
 
 ## Documentation
 
