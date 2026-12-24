@@ -4,6 +4,10 @@
 
 Implementation note: Phase 2.3 has installed the proposed Express API foundation only. The verified versions are Express 5.2.1, Zod 3.25.76, Pino 10.1.0, Pino HTTP 11.0.0, Helmet 8.1.0, CORS 2.8.5, TypeScript 5.9.3, tsx 4.21.0, Node.js 24.24.0, and pnpm 10.34.10. This note does not add or claim database, queue, frontend, AI, media, or deployment implementations.
 
+Phase 2.4.1 implementation note: the React frontend foundation is implemented with React 19.3.1, React DOM 19.3.1, React Router DOM 7.18.8, Vite 7.3.8, the Vite React plugin 5.2.0, TypeScript 5.9.3, React Hooks ESLint plugin 7.1.1, and React Refresh ESLint plugin 0.5.8. This foundation does not implement the full dashboard, design system, authentication, server state, or media functionality.
+
+Phase 2.4.2–2.4.4 implementation note: the dashboard uses Tailwind CSS 4.3.5 with the official Vite integration 4.3.5, Lucide React 1.96.0, shadcn-style Radix UI primitives, clsx 2.1.1, tailwind-merge 3.7.3, and class-variance-authority 0.7.1. Tailwind is used for the design system and responsive shell; no component library or backend functionality is implied by these packages.
+
 ## Stack
 
 | Area | Proposed choice | Responsibility | Overlap/selection rationale |

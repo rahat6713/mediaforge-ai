@@ -2,7 +2,7 @@
 
 MediaForge AI is a planned local-first, AI-powered multimedia creation and workflow orchestration platform. It combines traditional media tools, optional local AI models, and optionally connected external AI providers behind provider-independent interfaces.
 
-> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared TypeScript/ESLint/Prettier configuration, and Phase 2.3 — the runnable Express API foundation are implemented and verified. Database, authentication, media, AI, queue, and deployment functionality remain unimplemented.
+> **Project status:** Phase 0 — Product Planning and Architecture is completed and owner-approved. Phase 1 — AI-Assisted Development Foundation is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization, Phase 2.2 — shared TypeScript/ESLint/Prettier configuration, Phase 2.3 — the runnable Express API foundation, and Phase 2.4.1 through 2.4.4 — frontend foundation, design system, shell/navigation, and cinematic dashboard are implemented and verified. Database, authentication, media generation, AI providers, queues, final responsive/accessibility verification, and deployment remain unimplemented.
 
 ## Vision
 
@@ -63,6 +63,8 @@ Use the repository root for workspace-wide commands:
 - `pnpm format` formats the same scoped paths.
 - `pnpm typecheck`, `pnpm build`, and `pnpm test` delegate to Turborepo and intentionally have no application tasks until application packages exist.
 - `pnpm security:test` runs the existing security-hook regression suite independently.
+- `pnpm --filter @mediaforge/web dev` starts the frontend foundation at `http://127.0.0.1:5173` with strict port selection.
+- `pnpm --filter @mediaforge/web typecheck`, `build`, `lint`, and `preview` validate or run the React workspace package.
 - `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm format:check` include the API workspace.
 
 The API package is `@mediaforge/api` in `apps/api`. Run `pnpm --filter @mediaforge/api dev` for development execution or `pnpm --filter @mediaforge/api build` followed by `pnpm --filter @mediaforge/api start` for compiled execution. The local default binds to `127.0.0.1:3000`.

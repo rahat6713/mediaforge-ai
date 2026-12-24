@@ -13,8 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "format": "prettier --write \"{package.json,pnpm-workspace.yaml,turbo.json,*.config.{js,mjs,cjs},{apps,packages,scripts}/**/*.{js,mjs,cjs,ts,mts,cts,json,jsonc,yaml,yml,css,scss}}\"",
-    "format:check": "prettier --check \"{package.json,pnpm-workspace.yaml,turbo.json,*.config.{js,mjs,cjs},{apps,packages,scripts}/**/*.{js,mjs,cjs,ts,mts,cts,json,jsonc,yaml,yml,css,scss}}\"",
+    "format": "prettier --write \"{package.json,pnpm-workspace.yaml,turbo.json,*.config.{js,mjs,cjs},{apps,packages,scripts}/**/*.{js,mjs,cjs,jsx,tsx,ts,mts,cts,json,jsonc,yaml,yml,css,scss}}\"",
+    "format:check": "prettier --check \"{package.json,pnpm-workspace.yaml,turbo.json,*.config.{js,mjs,cjs},{apps,packages,scripts}/**/*.{js,mjs,cjs,jsx,tsx,ts,mts,cts,json,jsonc,yaml,yml,css,scss}}\"",
     "security:test": "node --test scripts/hooks/*.test.mjs"
   },
   "devDependencies": {

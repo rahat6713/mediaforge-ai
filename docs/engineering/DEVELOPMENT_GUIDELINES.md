@@ -21,6 +21,12 @@ Use explicit state transitions, idempotency keys, bounded retries, cancellation 
 
 Use Node.js 24.24.0 and pnpm 10.34.10 through Corepack for the repository-selected runtime. The API package in `apps/api` uses `pnpm --filter @mediaforge/api dev`, `build`, `start`, and `typecheck`. Keep environment values in approved environment references or the non-secret `.env.example`; the local default host is loopback. The foundation exposes `GET /api/v1` and `GET /health/live`; do not add readiness claims or dependency infrastructure before their implementation phases.
 
+## Frontend Application Foundation
+
+The React package is `@mediaforge/web` in `apps/web`. Use `pnpm --filter @mediaforge/web dev` for localhost development, `typecheck` and `build` for TypeScript/Vite validation, `lint` for frontend linting, and `preview` for production preview. The development server binds to `127.0.0.1:5173` and rejects a port conflict instead of silently changing ports. Browser-visible configuration belongs in `VITE_*` values and must contain no secrets.
+
+The frontend uses Tailwind CSS and shadcn-style reusable components under `src/components/ui`. Feature UI belongs under `src/features`; layout belongs under `src/components/layout`; navigation data and demonstration fixtures must remain isolated and clearly identified as sample data. Local visual assets belong in `src/assets` with source and license documentation.
+
 ## AI-Assisted Development
 
 GitHub Copilot in VS Code is the primary development assistant for the implemented Phase 1 foundation. The repository now includes `.github/copilot-instructions.md`, `AGENTS.md`, scoped documentation instructions, manually invoked Agent Skills, a read-only reviewer agent, a preToolUse security guard, and MCP development integrations. These development controls are separate from application runtime features and require manual review.

@@ -1,0 +1,5 @@
+{
+  "extends": "@mediaforge/tooling/typescript/react",
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx", "vite.config.ts"],
+  "exclude": ["dist"]
+}

@@ -95,3 +95,36 @@
 - [x] Classified safe routes once in request-ID middleware and reused the result for success/error completion events.
 - [x] Verified raw success, query, health, unknown, malformed, and CORS preflight completion logs.
 - [x] Verified zero duplicate object keys and absence of `SYNTHETIC_SECRET` in raw application logs.
+
+# Completed Tasks — Phase 2.4.1
+
+- [x] Added the private `@mediaforge/web` React, React DOM, TypeScript, Vite, and React Router workspace package.
+- [x] Added reusable browser/React TypeScript configuration and shared React Hooks/Refresh lint support.
+- [x] Added strict localhost Vite development and preview configuration on ports 5173 and 4173.
+- [x] Added the application bootstrap, centralized router, dashboard route, root route, unmatched-route handling, and minimal application error boundary.
+- [x] Added safe typed `VITE_API_BASE_URL` environment handling and a committed `.env.example`.
+- [x] Added frontend-specific Copilot instructions and scoped browser-formatting integration.
+- [x] Verified frontend typecheck/build/lint and root workspace integration.
+
+# Completed Tasks — Phase 2.4.2–2.4.4
+
+- [x] Added Tailwind CSS and official Vite integration, Lucide React, clsx, tailwind-merge, class-variance-authority, and accessible Radix UI primitives.
+- [x] Added semantic design tokens and shadcn-style reusable UI foundations.
+- [x] Added a responsive MediaForge application shell, collapsible sidebar, mobile drawer, header, search, notifications, and profile controls.
+- [x] Added exact workspace navigation groups and upcoming-feature routes.
+- [x] Implemented the cinematic multimedia showcase, prompt composer, Quick Create cards, and typed sample Recent Activity fixtures.
+- [x] Added local cinematic dashboard assets; the owner later replaced the three images with AI-generated WebPs documented in [ASSETS.md](../../apps/web/src/assets/ASSETS.md).
+- [x] Verified desktop browser rendering and core search/prompt interactions.
+
+# Completed Tasks — Phase 2.4.5
+
+- [x] Refined the layered showcase to separate side previews and floating information panels, preserve subject framing, add subdued SVG light trails and ambient gradients, and provide an accessible video player for the owner-supplied Dubai MP4.
+- [x] Replaced the nested prompt borders with one gradient-border composer; retained controlled prompt growth and local-only file selection, and made settings/status feedback explicit without connecting generation services.
+- [x] Improved responsive Quick Create and Recent Activity layouts, including clear static examples for processing, completed, failed, and queued statuses with progress semantics.
+- [x] Refined desktop/mobile navigation, keyboard search wording, focus targets, disabled states, and mobile drawer navigation; fixed a render-time state update warning in sidebar collapse synchronization.
+- [x] Updated [ASSETS.md](../../apps/web/src/assets/ASSETS.md) with the actual owner-supplied AI-generated WebP filenames, dimensions, sizes, dashboard uses, and local replacement guidance. Image binaries were not modified.
+- [x] Verified the 11 requested CSS viewport sizes in the integrated browser; no horizontal document overflow was detected. Exercised preview/settings dialogs, focus trapping and restoration, Ctrl+K search, sidebar collapse/expand, mobile drawer close-on-navigation, prompt growth, local file selection/removal, disconnected generation feedback, notification/profile menus, Quick Create and Recent Activity routing, and unknown-route handling. No browser console errors were observed after the sidebar correction.
+- [x] Verified frontend typecheck, lint, production build; root workspace typecheck/build; repository lint/format checks; `git diff --check`; and all 68 security regression tests.
+- [x] Verified lazy poster rendering with no initial video request, native 10-second video playback, responsive inline playback, pause, seek-to-end, ended/replay state, fullscreen entry/exit, and no browser console errors. Corrected the mobile playback control overlay so the center play button receives pointer input outside the controls.
+- [x] Fixed confirmed fullscreen offset by separating dashboard positioning from the fullscreen player and resetting transform plus individual translate/rotate/scale properties. Browser-verified viewport-sized centered fullscreen playback, controls, pause/resume/seeking, time preservation, fullscreen-button and Escape exits, and repeated entry/exit at desktop (1366×768), tablet (768×1024), and mobile (390×844) viewports; no console or page errors.
+- [x] Recorded remaining manual assistive-technology and contrast review as pending. No full WCAG conformance claim is made. Final builds and typechecks ran under Node 24.24.0 after an earlier preliminary Node 20 check.
