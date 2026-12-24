@@ -9,8 +9,8 @@ export const requestId: RequestHandler = (request, response, next) => {
   const originalUrl = request.originalUrl ?? "";
   const pathname = originalUrl.split("?", 1)[0] ?? "";
 
-  if (request.method === "GET" && (pathname === "/api/v1" || pathname === "/health/live")) {
-    response.locals["mediaforgeRoute"] = pathname === "/api/v1" ? "/api/v1" : "/health/live";
+  if (request.method === "GET" && ["/api/v1", "/health/live", "/health/ready"].includes(pathname)) {
+    response.locals["mediaforgeRoute"] = pathname;
   } else {
     response.locals["mediaforgeRoute"] = "unknown";
   }

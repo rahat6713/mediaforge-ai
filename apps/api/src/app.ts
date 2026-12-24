@@ -1,4 +1,4 @@
-import type { LivenessResponse } from "@mediaforge/contracts";
+import type { ReadinessChecks } from "@mediaforge/contracts";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
@@ -8,12 +8,14 @@ import { loadEnv, type AppConfig } from "./config/env.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFound } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
+import { healthRouter } from "./routes/health.js";
 import { apiRouter } from "./routes/index.js";
 import { createLogger } from "./utils/logger.js";
 
 export interface CreateAppOptions {
   config?: AppConfig;
   logger?: Logger;
+  readiness?: () => Promise<ReadinessChecks>;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -102,14 +104,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     }),
   );
 
-  app.get("/health/live", (_request, response) => {
-    response.status(200).json({
-      success: true,
-      data: {
-        status: "live",
-      },
-    } satisfies LivenessResponse);
-  });
+  app.use("/health", healthRouter(options.readiness));
   app.use("/api/v1", apiRouter);
 
   app.use(notFound);

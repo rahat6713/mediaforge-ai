@@ -60,6 +60,7 @@ const envSchema = z.object({
 
 export type AppConfig = z.infer<typeof envSchema>;
 export type EnvironmentInput = Record<string, string | undefined>;
+export class ConfigurationError extends Error {}
 
 export function loadEnv(input: EnvironmentInput = process.env): AppConfig {
   const result = envSchema.safeParse(input);
@@ -67,7 +68,7 @@ export function loadEnv(input: EnvironmentInput = process.env): AppConfig {
     const fields = result.error.issues
       .map((issue) => issue.path.join(".") || "environment")
       .join(", ");
-    throw new Error(`Invalid environment configuration: ${fields}`);
+    throw new ConfigurationError(`Invalid environment configuration: ${fields}`);
   }
 
   return result.data;

@@ -107,7 +107,20 @@ Shared packages have no live compiler. Stop and restart the root dev command aft
 
 ## Backend API Foundation
 
-Use `corepack pnpm dev --filter=@mediaforge/api` for the API in `apps/api`. The [API example](../../apps/api/.env.example) lists safe defaults. The local host defaults to loopback. The foundation exposes `GET /api/v1` and `GET /health/live`. Dependency readiness is planned separately.
+Complete [local setup](#local-infrastructure) once. Reuse the existing files on initialized hosts. Choose one startup method from the repository root.
+
+- Run `corepack pnpm dev --filter=@mediaforge/api` for API development with shared builds.
+- After building shared packages, use `corepack pnpm --filter @mediaforge/api dev` or run `corepack pnpm dev` from `apps/api`.
+- For compiled startup run `corepack pnpm build` and then `corepack pnpm --filter @mediaforge/api start`.
+
+The [API example](../../apps/api/.env.example) lists process settings. The [loader](../../apps/api/src/config/dependencies.ts) resolves relative paths from the repository root using the module location in both source and compiled builds. It never loads a generic `.env` or the examples automatically.
+
+1. Development reads `.env.infra` if present. An explicit `MEDIAFORGE_INFRA_ENV` selects a required file in any environment. Test and production skip implicit file loading. Use simple literal assignments as in the [root example](../../.env.example). Node does not expand Compose variables.
+2. Only `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST_PORT`, `REDIS_HOST_PORT` and `MEDIAFORGE_SECRET_DIR` come from that file. Exported settings win. Turbo passes the API settings only to API development. Both service ports are required integers from 1 through 65535. Neither port has an API fallback. The service hosts default to `127.0.0.1`.
+3. The directory supplies `postgres_password` and `redis_password`. Individual `POSTGRES_PASSWORD_FILE` and `REDIS_PASSWORD_FILE` references take precedence. Each must contain 64 hexadecimal characters with at most one trailing LF or CRLF. For a future container, supply trusted service hosts, service ports, database, user and absolute mounted file paths explicitly. Keep credentials out of environment values.
+4. Missing or invalid required settings fail startup with field names only. Disable debug selectors that enable `ioredis:redis`. Restart the API after configuration or credential changes. A service outage with valid configuration leaves the API running.
+
+The pool accepts 1–10 connections (default 2) with a 10,000 ms idle timeout (1–300,000). Connection, query and command timeouts default to 1,000 ms. The parallel check deadline defaults to 2,500 ms. These timeouts accept 1–5,000 ms. Each driver timeout is capped at the check deadline. See the [manual requests and response examples](../../README.md#development-tooling) and [health diagnostics](OBSERVABILITY.md#api-health).
 
 ## Frontend Application Foundation
 

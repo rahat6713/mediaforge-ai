@@ -2,7 +2,7 @@
 
 MediaForge AI is a local-first multimedia creation and workflow orchestration platform in development. Its design combines deterministic media tools with optional local AI models and consent-based external providers.
 
-> **Project status** — Implemented through Phase 2.6. The Express API provides service identity and liveness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Local PostgreSQL and Redis run independently of both apps. API integration, application data models, user authentication, queues, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
+> **Project status** — Implemented through Phase 2.7. The Express API provides service identity, process liveness and PostgreSQL and Redis readiness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Frontend integration, application data models, user authentication, queues, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
 
 ## Vision
 
@@ -52,7 +52,7 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, and local infrastructure. **Phase 2.7 — Health and Readiness Checks** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure and dependency checks. **Phase 2.8 — BullMQ Worker Foundation** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
 
 ## Development Tooling
 
@@ -67,17 +67,37 @@ Follow [runtime selection](docs/engineering/DEVELOPMENT_GUIDELINES.md#runtime-se
 - `corepack pnpm dev` builds shared dependencies and starts both apps. Restart this command after shared source changes. The web server uses `http://127.0.0.1:5173` with strict port selection.
 - `corepack pnpm dev --filter=@mediaforge/web` starts only the React app and builds its shared dependencies first.
 
-The API package is `@mediaforge/api` in `apps/api`. Use `corepack pnpm dev --filter=@mediaforge/api` for API-only development or `corepack pnpm build` followed by `corepack pnpm --filter @mediaforge/api start` for compiled execution. The local default binds to `127.0.0.1:3000`. See [shared packages and development builds](docs/engineering/DEVELOPMENT_GUIDELINES.md#shared-packages-and-development-builds) before running individual package scripts.
+Before starting the API, complete [local setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) or supply the [required settings](docs/engineering/DEVELOPMENT_GUIDELINES.md#backend-api-foundation). The API package is `@mediaforge/api` in `apps/api`. Use `corepack pnpm dev --filter=@mediaforge/api` for API-only development or `corepack pnpm build` followed by `corepack pnpm --filter @mediaforge/api start` for compiled execution. The local default binds to `127.0.0.1:3000`. See [shared packages and development builds](docs/engineering/DEVELOPMENT_GUIDELINES.md#shared-packages-and-development-builds) before running individual package scripts.
 
 [`@mediaforge/contracts`](packages/contracts/) provides Zod schemas and inferred API types. [`@mediaforge/config`](packages/config/) validates HTTP(S) URLs without reading environment variables. The only application setting in the [web example](apps/web/.env.example) is the public `VITE_API_BASE_URL`. Its fallback is `http://127.0.0.1:3000`. The dashboard makes no API requests.
 
 API environment values are documented in `apps/api/.env.example`. Safe local defaults include `NODE_ENV=development`, `PORT=3000`, `HOST=127.0.0.1`, `LOG_LEVEL=info`, and an explicit `CORS_ORIGINS=http://localhost:5173` origin list. Node.js 24.24.0 and pnpm 10.34.10 are the repository-selected development runtime and package manager.
 
-The implemented API verification endpoint is `GET /api/v1` and returns `{"success":true,"data":{"service":"mediaforge-api","version":"v1"}}`. Process liveness is `GET /health/live`; dependency readiness is not implemented.
+The implemented API verification endpoint is `GET /api/v1` and returns `{"success":true,"data":{"service":"mediaforge-api","version":"v1"}}`. Check the running API with the following commands. Change the HTTP port if you set `PORT`.
+
+```bash
+curl -i http://127.0.0.1:3000/api/v1
+curl -i http://127.0.0.1:3000/health/live
+curl -i http://127.0.0.1:3000/health/ready
+```
+
+Liveness returns HTTP 200 with `{"success":true,"data":{"status":"live"}}` even during an outage. Readiness returns HTTP 200 when both authenticated checks succeed.
+
+```json
+{"success":true,"data":{"status":"ready","checks":{"postgres":"up","redis":"up"}}}
+```
+
+If either check fails, readiness returns HTTP 503. The request ID matches the response header. For example, a PostgreSQL outage produces the following body.
+
+```json
+{"error":{"code":"SERVICE_NOT_READY","message":"Required dependencies are unavailable","requestId":"example-id","correlationId":null,"retryable":true,"details":{"postgres":"down","redis":"up"}}}
+```
+
+Both health endpoints send `Cache-Control: no-store`. Retry readiness after the services recover. No API restart is needed for a temporary outage.
 
 ## Local infrastructure
 
-Follow the [first-time setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) for Docker Compose v2, official images, `.env.infra` and private credential files. PostgreSQL and Redis publish only on `127.0.0.1` at configurable ports 5432 and 6379. Application development works independently.
+Follow the [first-time setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) for Docker Compose v2, official images, `.env.infra` and private credential files. PostgreSQL and Redis publish only on `127.0.0.1` at the host ports specified in `.env.infra`. Choose unused ports. The native API requires explicit port settings and valid password files at startup. It can start while the services are offline.
 
 ```bash
 corepack pnpm infra:up

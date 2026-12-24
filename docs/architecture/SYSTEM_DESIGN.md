@@ -4,7 +4,9 @@
 
 The architecture is proposed except where an implementation is explicitly identified. See [current state](../../development/progress/CURRENT_STATE.md) for delivery status.
 
-**Implemented in Phase 2.6** — [Local Compose](../../compose.yaml) connects only PostgreSQL and Redis on the project's `infra` bridge. Each service has a named data volume, an authenticated container health check and an IPv4 loopback publication for host tools. The API and web app remain host processes with no database or queue connections. The diagrams below show the intended integrations. API readiness is pending.
+**Implemented in Phase 2.6** — [Local Compose](../../compose.yaml) connects only PostgreSQL and Redis on the project's `infra` bridge. Each service has a named data volume, an authenticated container health check and an IPv4 loopback publication for host tools. The API and web app remain host processes. The diagrams below show intended integrations.
+
+**Implemented in Phase 2.7** — Only the API opens service connections. The [health service](../../apps/api/src/health/service.ts) receives two lazy adapters. The [readiness contract](../../packages/contracts/src/readiness.ts) requires both checks to pass. An outage leaves the listener and liveness operational. Application data access and workers remain planned.
 
 ## Architectural Style
 
@@ -273,7 +275,11 @@ Error response:
 
 Use appropriate HTTP statuses (400 invalid input, 401 unauthenticated, 403 forbidden, 404 absent/inaccessible resource without existence leakage, 409 conflict/idempotency mismatch, 413 upload too large, 422 semantically invalid plan, 429 rate/budget limited, 503 dependency unavailable, 504 upstream timeout). Do not expose secrets or internal stack traces.
 
-Expose `/health/live` for process liveness and `/health/ready` for readiness; readiness checks required dependencies with bounded timeouts. On shutdown stop accepting new requests, signal workers to stop claiming jobs, drain or safely release active leases, flush durable state, and close database/Redis pools. Configure pool limits per API/worker process from a total database connection budget; document the sum across all processes and reserve capacity for administration/migrations.
+`GET /health/live` checks only the process. `GET /health/ready` runs bounded probes concurrently and shares a single in-flight result with overlapping callers. A failed or expired check maps to `down` and HTTP 503. Each new round checks both services without caching success.
+
+SIGINT and SIGTERM mark the API unavailable, stop new connections, drain HTTP requests and close both clients within one ten-second deadline. Repeated signals are ignored. Cleanup errors and deadline expiry fail shutdown.
+
+Future workers must stop claiming jobs, drain or safely release active leases and flush durable state. Configure pool limits per API/worker process from a total database connection budget; document the sum across all processes and reserve capacity for administration/migrations.
 
 SSE progress events have stable event IDs and event types. Reconnect with `Last-Event-ID`; provide bounded replay from durable event state where available, and fall back to authoritative `GET /api/v1/executions/{id}` polling when the replay window expires. Authenticate and authorize every progress subscription against the execution’s owning user/project. Example:
 

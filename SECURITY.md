@@ -25,9 +25,11 @@ Until a private reporting channel is established, do not publish exploitable det
 
 Use the [local setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) only on a trusted development host. The two services use a project bridge and publish on IPv4 loopback. Other local processes and peers on that bridge can attempt connections. Both servers run as non-root after initialization. PostgreSQL requires SCRAM on new clusters. Redis keeps protected mode and authenticates its default user with a password hash supplied through standard input.
 
-The PostgreSQL bootstrap role is a superuser. The Redis default user has full command access. Keep both credentials out of applications, browser variables, command arguments and reports. Production needs separate least-privilege roles and ACLs, managed secret rotation, transport protection and secure backups.
+The PostgreSQL bootstrap role is a superuser. The Redis default user has full command access. Only the local API connectivity probes may reuse these bootstrap credentials for authenticated `SELECT 1;` and Redis `PING`. Keep the generated files private and supply file references only. Never copy passwords into source, connection URLs, browser variables, command arguments or reports. The API reads the files at startup. Keep driver tracing disabled because it can expose authentication arguments outside application log redaction. Production needs separate least-privilege roles and ACLs, managed secret rotation, transport protection and secure backups.
 
 Compose mounts plaintext files read-only. Git ignores the root `.infra-secrets/` and `.env.infra`. File paths can appear in Docker metadata. Host administrators, Docker operators and privileged processes can access files, process environments or memory, including credentials used by the PostgreSQL entrypoint and client checks. Local Compose provides no encrypted secret store or TLS setup. Restrict Docker access and protect the volumes and credential files separately.
+
+The local health endpoints are unauthenticated. Readiness discloses the availability of two named dependencies. Keep the API on loopback and restrict probe access or hide dependency details before any broader exposure. Only use trusted configuration and destinations. The local Redis client sends credentials without TLS.
 
 ## Development hooks
 

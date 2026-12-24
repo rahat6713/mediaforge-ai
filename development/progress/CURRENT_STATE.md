@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.6 — Docker Compose and Local Infrastructure is implemented and verified in an isolated local project. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.7 — Health and Readiness Checks is implemented and verified locally. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next product milestone** — Phase 2.7 — Health and Readiness Checks has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.8 — BullMQ Worker Foundation has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -27,7 +27,7 @@
 
 ## Implementation boundaries
 
-Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Application environment access stays inside each application. Phase 2.6 adds [local PostgreSQL and Redis](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) with separate owner setup. Frontend-to-API communication, application database and Redis connections, readiness, queues, schemas/migrations, user authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
+Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Application environment access stays inside each application. Phase 2.6 adds [local PostgreSQL and Redis](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) with separate owner setup. Phase 2.7 adds authenticated connectivity checks for both services at `GET /health/ready`. Frontend-to-API communication, application data access, queues, schemas/migrations, user authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
 
 Copilot runs the shared guard directly. Codex verifies both executable checksums and uses a PreToolUse adapter to normalize inputs for the same policy. Enforcement depends on a trusted, active hook in the actual runtime. See [activation, verification and limitations](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#security-hook-verification).
 
@@ -36,6 +36,8 @@ Copilot runs the shared guard directly. Codex verifies both executable checksums
 Approval of the Phase 0 architectural baseline accepts the documented architectural direction and roadmap, not application functionality. The API foundation and dashboard interface do not imply integrated data, media processing, or AI generation services. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
 
 ## Validation
+
+- [Phase 2.7](COMPLETED_TASKS.md#completed-tasks--phase-27) passed 34 workspace tests and 89 security regressions. Native development and compiled API runs verified both dependencies. Synthetic failures verified 503 behavior and recovery without interrupting development services.
 
 - [Phase 2.6](COMPLETED_TASKS.md#completed-tasks--phase-26) verified PostgreSQL and Redis authentication, health, runtime isolation, effective memory limits and data survival across normal shutdown and recreation. Temporary resources were removed. Owner credentials and development services were left untouched.
 
@@ -55,8 +57,8 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 - The independent review's blocking documentation findings were resolved in the final documentation correction.
 - Mermaid parser/rendering, hardware-specific AI benchmarking, media compatibility/synchronization testing, assistive-technology review, final manual contrast audit, and complete post-retirement verification of all six skills remain deferred improvements.
 - Phase 1 is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified.
-- Phase 2.3 — Express API foundation is implemented and runtime-verified. The package is `@mediaforge/api`; it provides a strict TypeScript ESM application factory, Zod environment validation, Pino/Pino HTTP structured logging, Helmet/CORS/request-ID middleware, `/api/v1`, `/health/live`, centralized errors, and bounded graceful startup/shutdown. Database, authentication, uploads, media, AI, Redis, and production deployment remain unimplemented.
-- Phase 2.3 targeted corrections preserve liveness, without adding dependency readiness. HTTP logs use allowlisted route names and no raw URLs/query strings; request ID generation precedes HTTP logging; 5xx completion logs use ERROR; successful controlled SIGINT/SIGTERM shutdown exits 0, repeated signals are ignored, and failures/deadline expiry use nonzero exit codes.
+- Phase 2.3 — Express API foundation is implemented and runtime-verified. The package is `@mediaforge/api`; it provides a strict TypeScript ESM application factory, Zod environment validation, Pino/Pino HTTP structured logging, Helmet/CORS/request-ID middleware, `/api/v1`, `/health/live`, centralized errors, and bounded graceful startup/shutdown. Database and Redis connectivity followed in Phase 2.7.
+- Phase 2.3 corrections kept liveness independent. HTTP logs use allowlisted route names and no raw URLs/query strings; request ID generation precedes HTTP logging; 5xx completion logs use ERROR; successful controlled SIGINT/SIGTERM shutdown exits 0, repeated signals are ignored, and failures/deadline expiry use nonzero exit codes.
 - Phase 2.3 structured logging was corrected after manual runtime verification: Pino HTTP no longer uses custom child properties for completion metadata, preventing duplicate `requestId` and `route` JSON keys. Route metadata is classified once in request-ID middleware and emitted through Pino HTTP completion-object hooks.
 - Phase 2.4.1 — React frontend application foundation is implemented and verified. The `@mediaforge/web` Vite application provides strict TypeScript browser configuration, React Router root/dashboard/not-found routes, typed public environment configuration, shared ESLint React support, and a localhost-only strict development server.
 - Phase 2.4.2–2.4.5 — design system, application shell/navigation, cinematic dashboard, responsive refinement, and focused accessibility/browser verification are implemented. The dashboard includes owner-supplied local cinematic assets, a responsive shell, navigation search, profile/notification surfaces, a local-only prompt composer, Quick Create cards, typed demonstration activity, and explicit disconnected-service messaging. The Dubai showcase video plays from a bundled local MP4 with native playback, seeking, replay, and fullscreen controls; no generation or upload service is connected.

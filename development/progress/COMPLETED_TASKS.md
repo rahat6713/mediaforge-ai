@@ -138,11 +138,19 @@
 
 # Completed Tasks — Phase 2.6
 
-- [x] Added [Compose](../../compose.yaml), an [environment template](../../.env.example), lifecycle commands and a [read-only service check](../../scripts/check-infra.sh). The apps remain independent.
+- [x] Added [Compose](../../compose.yaml), an [environment template](../../.env.example), lifecycle commands and a [read-only service check](../../scripts/check-infra.sh). The apps had no service connections in this phase.
 - [x] Verified Docker Engine 29.1.3 and Compose 2.40.3 locally. Both default host ports were occupied. Used unique project names, alternate loopback ports and private temporary credentials. Missing files blocked startup. An empty PostgreSQL file and malformed Redis file failed closed.
 - [x] Verified PostgreSQL 17.12 with the expected UTF-8 database, role, authenticated TCP query and wrong-password rejection. Redis 7.4.12 passed authenticated PING, negative authentication, protected mode, AOF with every-second fsync, 192 MiB maxmemory and noeviction checks.
 - [x] Confirmed non-root server processes, health, loopback bindings, bridge membership, read-only secret mounts, named volume paths and effective 768/512 MiB memory limits. Generated passwords were absent from inspected Docker metadata, command lines and service logs.
 - [x] Normal shutdown retained both volumes. Recreated containers authenticated and read the disposable PostgreSQL row and Redis key. Removed isolated containers, network, verified test volumes and temporary credentials. No owner project was started.
+
+# Completed Tasks — Phase 2.7
+
+- [x] Added [shared readiness schemas](../../packages/contracts/src/readiness.ts) and [API checks](../../apps/api/src/health/) for authenticated PostgreSQL `SELECT 1;` and Redis `PING`. Preserved independent liveness and the API error envelope.
+- [x] Validated native settings and private password-file references. Bounded parallel checks, reused clients, logged transitions and integrated cleanup into the ten-second shutdown deadline.
+- [x] Passed 34 workspace tests including all 18 prior regressions, plus 89 security checks. Verified builds, type checks, lint, formatting and frozen lockfile consistency.
+- [x] Confirmed healthy owner services and successful `infra:check`. Verified readiness from root and API development commands and compiled startup on isolated ports. Verified compiled liveness, service identity and controlled SIGINT and SIGTERM cleanup.
+- [x] Simulated each single failure with one synthetic socket and one live service. Both cases returned sanitized 503s with independent liveness. Automated tests covered two silent peers, injected recovery, Redis reconnection, repeated signals and listener conflicts. Owner containers remained running. Recovery after an actual container restart was not exercised.
 
 # Development tooling — C2 implementation
 

@@ -27,6 +27,35 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": []
+    },
+    "@mediaforge/api#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "NODE_ENV",
+        "PORT",
+        "HOST",
+        "LOG_LEVEL",
+        "CORS_ORIGINS",
+        "MEDIAFORGE_INFRA_ENV",
+        "MEDIAFORGE_SECRET_DIR",
+        "POSTGRES_HOST",
+        "POSTGRES_HOST_PORT",
+        "POSTGRES_DB",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD_FILE",
+        "POSTGRES_CONNECT_TIMEOUT_MS",
+        "POSTGRES_QUERY_TIMEOUT_MS",
+        "POSTGRES_POOL_MAX",
+        "POSTGRES_IDLE_TIMEOUT_MS",
+        "REDIS_HOST",
+        "REDIS_HOST_PORT",
+        "REDIS_PASSWORD_FILE",
+        "REDIS_CONNECT_TIMEOUT_MS",
+        "REDIS_COMMAND_TIMEOUT_MS",
+        "HEALTH_CHECK_TIMEOUT_MS"
+      ]
     }
   }
 }
