@@ -1,10 +1,10 @@
 # Current State
 
-**Repository:** mediaforge-ai  
+**Repository:** mediaforge-ai
 
 - **Product** — Phase 2.4.5 dashboard refinement and focused browser verification completed. Manual assistive-technology testing and the final contrast audit remain pending.
-- **Development tooling** — C2 (skills), C3 (security hooks) and C4 (optional GitHub and Context7 MCP integration) are complete. Both Codex servers are disabled by default in the [example](../../.codex/config.toml.example). C5, custom reviewer compatibility and final migration verification, is next and awaits owner authorization.
-- **Next product implementation** — Phase 2.5 — Shared Contracts and Configuration, after the required compatibility work and owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
+- **Next active product milestone** — Phase 2.5 — Shared Contracts and Configuration has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -19,7 +19,7 @@
 - Project owner approved the Phase 0 architectural baseline.
 - Repository-wide Copilot instructions and `AGENTS.md` are implemented.
 - Scoped documentation instructions and six reusable Agent Skills are present.
-- The read-only MediaForge Reviewer custom agent is implemented.
+- Copilot and Codex have separate MediaForge Reviewer definitions that share review procedures and instruct reviewers to use read-only access.
 - A preToolUse security guard and focused automated tests are implemented.
 - Three legacy implementation prompts were migrated to manually invoked skills.
 - Six repository Agent Skills are present, and four legacy prompt files were retired after verified external backup.
@@ -45,8 +45,9 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 - Copilot single-hook runtime verification passed. The editor denied a protected synthetic file creation, the target remained absent and the Git inventory was unchanged.
 - The owner reported 5/5 live checks in the Codex CLI (C3.6) and 5/5 in the VS Code extension (C3.7). C3.8 passed 89/89 automated security tests, including eight additional patch regressions. See the [C3 evidence](COMPLETED_TASKS.md#development-tooling--c3-implementation) for scope and remaining uncertainties.
 - C4 owner-supervised checks verified authentication, connectivity and retrieval for both services. Codex exposed ten GitHub read tools and two Context7 tools. See the [C4 evidence and limitations](COMPLETED_TASKS.md#development-tooling--c4-mcp-compatibility) and [owner setup](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#optional-codex-mcp-setup). Direct MCP calls are outside PreToolUse coverage.
+- The [C5 live review](COMPLETED_TASKS.md#development-tooling--c5-codex-reviewer) returned `PASS`. Isolated checks reported a read-only sandbox. The live reviewer reported `workspace-write` and restricted networking, followed read-only instructions and left the working tree unchanged.
 - Diagnostic hook registration was removed. The Copilot configuration contains exactly one active preToolUse command.
-- A post-retirement generate-tests skill invocation was recognized and reported its repository SKILL.md source. The MediaForge Reviewer completed an independent pre-commit review and reported read-only restrictions when implementation was requested.
+- A post-retirement generate-tests skill invocation was recognized and reported its repository SKILL.md source. The Copilot reviewer completed an independent pre-commit review and reported read-only restrictions when implementation was requested.
 - The independent review's blocking documentation findings were resolved in the final documentation correction.
 - Mermaid parser/rendering, hardware-specific AI benchmarking, media compatibility/synchronization testing, assistive-technology review, final manual contrast audit, and complete post-retirement verification of all six skills remain deferred improvements.
 - Phase 1 is completed and owner-accepted. Phase 2.1 — pnpm/Turborepo workspace initialization and Phase 2.2 — shared TypeScript, ESLint, and Prettier configuration are implemented and verified.

@@ -46,20 +46,20 @@ GitHub Copilot and OpenAI Codex share [AGENTS.md](../../AGENTS.md) and the [proj
 
 Edit workflows in [`.github/skills`](../../.github/skills/) only. Each [`.agents/skills`](../../.agents/skills/) entry is a relative directory symlink to the corresponding Copilot source. Linux checkouts preserve these links. On systems that check out symlinks as text files, including some Windows setups, refer to the canonical `SKILL.md` directly until a symlink-capable checkout is available.
 
-| Workflow | Copilot | Codex | Selection |
-|---|---|---|---|
-| Feature implementation | `/implement-feature` | `$implement-feature` | Explicit only |
-| Defect investigation and repair | `/fix-bug` | `$fix-bug` | Explicit only |
-| Test generation | `/generate-tests` | `$generate-tests` | Explicit only |
-| Proposed design review | `/architecture-review` | `$architecture-review` | Explicit or when relevant |
-| Change review | `/change-review` | `$change-review` | Explicit or when relevant |
-| Documentation audit or synchronization | `/documentation-sync` | `$documentation-sync` | Explicit or when relevant |
+| Workflow                               | Copilot                | Codex                  | Selection                 |
+| -------------------------------------- | ---------------------- | ---------------------- | ------------------------- |
+| Feature implementation                 | `/implement-feature`   | `$implement-feature`   | Explicit only             |
+| Defect investigation and repair        | `/fix-bug`             | `$fix-bug`             | Explicit only             |
+| Test generation                        | `/generate-tests`      | `$generate-tests`      | Explicit only             |
+| Proposed design review                 | `/architecture-review` | `$architecture-review` | Explicit or when relevant |
+| Change review                          | `/change-review`       | `$change-review`       | Explicit or when relevant |
+| Documentation audit or synchronization | `/documentation-sync`  | `$documentation-sync`  | Explicit or when relevant |
 
 Supply the scope after the invocation in either client. For the three explicit-only skills, Copilot uses frontmatter and Codex uses `policy.allow_implicit_invocation: false` in each skill's `agents/openai.yaml`. Invocation never expands approval or read-only scope.
 
 To check VS Code discovery, open the repository root, run **Developer: Reload Window** from the Command Palette, then open a new Codex chat. Type `$` and filter by each name. Select each in a separate draft and confirm the skill is attached, then clear the draft without sending. A picker entry verifies availability only.
 
-Keep sandbox, network and approval controls in place. Codex reviewer permissions remain separate. See [optional Codex MCP setup](#optional-codex-mcp-setup) for the owner-controlled development integrations.
+Keep sandbox, network and approval controls in place. See [reviewer permissions](#mediaforge-reviewer) and [optional Codex MCP setup](#optional-codex-mcp-setup).
 
 For authorized implementation, follow these steps.
 
@@ -68,6 +68,27 @@ For authorized implementation, follow these steps.
 3. Document AI-assisted contribution and review it manually.
 4. Keep runtime AI features separate from development-agent configuration.
 5. Do not expose secrets or private repositories to external provider tools.
+
+### MediaForge Reviewer
+
+Use an independent review for a scoped change, design proposal or documentation audit. Both reviewers use the relevant shared review procedures. Implementation, repair and test generation stay out of scope. Copilot keeps its [read and search agent](../../.github/agents/mediaforge-reviewer.agent.md) and its own reporting format.
+
+Codex discovers [`mediaforge_reviewer`](../../.codex/agents/mediaforge-reviewer.toml) in a trusted project without local registration. In a fresh chat, explicitly request this `agent_type` with `fork_turns="none"` and supply the scope. A task name alone cannot select a role. If the role is absent from the spawn tool, stop and check project trust, client version and subagent availability.
+
+**Owner smoke check** — Use an authorized model session with the [hook active](#owner-activation-and-smoke-check) and all MCP servers disabled in the parent. A model turn may send context to the configured provider. From the repository root with the [runtime selected](#runtime-selection), use the verified extension binary path, adjusting it after upgrades.
+
+```bash
+"$HOME/.vscode/extensions/openai.chatgpt-26.1218.51550-linux-x64/bin/linux-x86_64/codex" \
+  -a never exec --sandbox read-only --web-search disabled --disable apps --subagents --ephemeral --json \
+  'Spawn exactly one agent with agent_type="mediaforge_reviewer" and fork_turns="none". Ask it to compare .nvmrc with the Node engine in package.json using local reads only. Wait for its verdict. No edits, tests, MCP or external tools. Stop if that role is unavailable.'
+```
+
+Confirm the spawn selected the named role, the child completed the requested review and the checkout stayed unchanged. A parent response alone is insufficient. Check the actual child permissions and tool inventory where visible. Stop on unexpected access.
+
+- **Configured controls** — The role requests a read-only filesystem sandbox, restricted shell networking, no escalation requests, no login shell and a filtered shell environment. It sets web search, apps, further agents and both named MediaForge MCP servers to disabled. The loader requires a transport even for disabled entries. Keep those URLs aligned with the [inactive example](../../.codex/config.toml.example).
+- **Live sandbox limitation** — [C5 verification](../../development/progress/COMPLETED_TASKS.md#development-tooling--c5-codex-reviewer) reported a read-only sandbox in isolation. The live reviewer reported `workspace-write` and restricted networking. It followed read-only instructions and returned `PASS` without changing files. Live filesystem write prevention remains unverified. Do not rely on the role alone to prevent writes.
+- **Instruction limits** — Shell, patch and MCP resource tools can remain visible. Instructions limit commands to targeted inspection and forbid private reads, Git changes, project execution and external tools. [Hooks](#security-hook-verification) cover selected operations. The filesystem sandbox alone cannot hide secrets or disable MCP. Other inherited servers and host tools require separate controls.
+- **Codex report** — Findings lead with Critical (severe exposure, data loss or catastrophic failure), High (significant defect), Medium (meaningful risk) or Low (minor improvement), location, issue, impact and remedy. Expect an explicit no-findings statement when applicable, evidence and testing gaps, then one advisory verdict of `PASS`, `PASS WITH NON-BLOCKING FINDINGS`, `CHANGES REQUIRED` or `BLOCKED — insufficient evidence`. Approval stays with the owner.
 
 ## Security hook verification
 

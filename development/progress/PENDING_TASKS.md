@@ -16,13 +16,13 @@ Beyond the verified Phase 2.4.5 dashboard refinement, remaining application feat
 
 ## Development tooling compatibility
 
-- **Next migration task** — C5 custom reviewer agent compatibility and final migration verification, pending owner authorization.
-- C2–C4 are complete. Preserve Copilot metadata despite the bundled strict validator rejecting its extra keys. Live hook timeout, crash and exit-code behavior remain unverified. Repeat [trust and enforcement checks](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check) after registration or executable changes.
+- **C5 security hardening** — Resolve the discrepancy between the read-only sandbox reported in isolation and the live reviewer's reported `workspace-write` mode with restricted networking. Verify filesystem write prevention independently. The [live smoke check](COMPLETED_TASKS.md#development-tooling--c5-codex-reviewer) confirmed compliance with read-only instructions. Enforcement remains unverified.
+- Preserve Copilot metadata despite the bundled strict skill validator rejecting its extra keys. Live hook timeout, crash and exit-code behavior remain unverified. Repeat [trust and enforcement checks](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-activation-and-smoke-check) after registration or executable changes.
 - [MCP limitations](COMPLETED_TASKS.md#development-tooling--c4-mcp-compatibility) include unverified GitHub credential permissions and write denial, incomplete code search and variable Context7 documentation coverage. These do not block C4 closure.
 
 ## Next planned product work
 
-After the required compatibility work and owner approval, **Phase 2.5 — Shared Contracts and Configuration** is next. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
+**Phase 2.5 — Shared Contracts and Configuration** is the next active product-development milestone. Work has not started and requires owner approval. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
 
 - **2.6–2.8** — Local Infrastructure, Infrastructure Readiness and Background Worker Foundation.
 - **2.9–2.11** — Automated Testing Foundation, Continuous Integration Foundation and Frontend-Backend Integration and E2E Verification.

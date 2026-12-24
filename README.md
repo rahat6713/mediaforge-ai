@@ -52,7 +52,7 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API and React dashboard. After coding assistant compatibility work and owner approval, Phase 2.5 — Shared Contracts and Configuration is next. The [roadmap](docs/product/ROADMAP.md) covers local infrastructure, workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API and React dashboard. **Phase 2.5 — Shared Contracts and Configuration** is the next product milestone. Work has not started and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers local infrastructure, workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
 
 ## Development Tooling
 
@@ -79,7 +79,7 @@ The reference development environment is CPU-only and must gracefully handle lim
 
 ## Contributing
 
-GitHub Copilot and OpenAI Codex share [repository guidance](AGENTS.md) and workflow sources. Codex compatibility work is in progress. See the [development guidelines](docs/engineering/DEVELOPMENT_GUIDELINES.md#ai-assisted-development) for invocation, verification and current limitations. The owner reviews each milestone before work advances.
+GitHub Copilot and OpenAI Codex share [repository guidance](AGENTS.md) and [six workflows](docs/engineering/DEVELOPMENT_GUIDELINES.md#ai-assisted-development). C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. The owner reviews each milestone before work advances.
 
 ## License
 
