@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate monorepo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable pinned pnpm through Corepack
+        run: |
+          corepack enable pnpm
+          node --version
+          corepack pnpm --version
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml') }}
+
+      - name: Install locked dependencies
+        run: corepack pnpm install --frozen-lockfile --store-dir "$RUNNER_TEMP/pnpm-store"
+
+      - name: Verify runtime and installed tools
+        run: |
+          node - "$(corepack pnpm --version)" <<'NODE'
+          const assert = require('node:assert/strict');
+          const expectedNode = require('node:fs').readFileSync('.nvmrc', 'utf8').trim();
+          assert.equal(process.versions.node, expectedNode);
+          assert.equal('pnpm@' + process.argv[2], require('./package.json').packageManager);
+          NODE
+          corepack pnpm exec turbo --version
+          corepack pnpm --filter @mediaforge/tooling exec esbuild --version
+
+      - name: Check formatting
+        run: corepack pnpm format:check
+
+      - name: Lint
+        run: corepack pnpm lint
+
+      - name: Typecheck workspaces
+        run: corepack pnpm typecheck
+
+      - name: Build production workspaces
+        run: corepack pnpm build
+
+      - name: Run Node regressions and Jest with coverage
+        id: tests
+        # All dependencies were built above. Avoid forcing a second build with test:ci.
+        run: corepack pnpm test:ci --only
+
+      - name: Run security regressions
+        id: security
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        run: corepack pnpm security:test
+
+      - name: Collect and verify Jest coverage
+        id: reports
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        run: |
+          output=$(mktemp -d "$RUNNER_TEMP/coverage.XXXXXXXX")
+          shopt -s globstar nullglob
+          missing=0
+          for workspace in apps/{api,web,worker} packages/{contracts,config,server-config}; do
+            dir="$workspace/coverage"
+            if [[ ! -d "$dir" || "$(realpath "$dir")" != "$PWD/$dir" ]]; then
+              echo "::error::Missing or linked coverage directory for $workspace"
+              missing=1
+              continue
+            fi
+
+            # Preserve paths, exclude symlinks and copy only the Jest HTML pages and report files.
+            find "$dir" \( -name node_modules -o -name '.*' \) -prune -o \
+              -type f -size +0c \( -name index.html -o -name '*.[jt]s.html' -o -name '*.[jt]sx.html' \) \
+              -exec cp --parents -t "$output" {} +
+            for file in lcov.info coverage-summary.json base.css prettify.css prettify.js \
+              block-navigation.js sorter.js sort-arrow-sprite.png favicon.png; do
+              if [[ -f "$dir/$file" && ! -L "$dir/$file" && -s "$dir/$file" ]]; then
+                cp --parents "$dir/$file" "$output"
+              else
+                echo "::error::Missing, empty or linked $dir/$file"
+                missing=1
+              fi
+            done
+            pages=("$output/$dir"/**/*.*.html)
+            if [[ ! -s "$output/$dir/index.html" || ! -s "$output/$dir/lcov.info" || ${#pages[@]} == 0 ||
+                  ${#pages[@]} != "$(grep -c '^SF:' "$output/$dir/lcov.info")" ]]; then
+              echo "::error::Expected an HTML index and one source page per LCOV entry in $dir"
+              missing=1
+            fi
+          done
+          echo "path=$output" >> "$GITHUB_OUTPUT"
+          exit "$missing"
+
+      - name: Upload available Jest coverage
+        id: upload
+        if: ${{ !cancelled() && steps.reports.outputs.path != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jest-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.reports.outputs.path }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Summarize regression and coverage steps
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### Regression and coverage results"
+            echo "- Node and Jest tests — ${{ steps.tests.outcome }}"
+            echo "- Security regressions — ${{ steps.security.outcome }}"
+            echo "- Coverage completeness — ${{ steps.reports.outcome }}"
+            echo "- Artifact upload — ${{ steps.upload.outcome }}"
+            echo
+            echo "Coverage is per workspace and includes Jest only. Failed runs may have partial reports."
+          } >> "$GITHUB_STEP_SUMMARY"

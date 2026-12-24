@@ -166,6 +166,13 @@
 - [x] Verified the [Jest coverage baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline), terminal summaries, HTML reports and LCOV for all six workspaces. All 52 eligible sources were represented, including six with zero Jest line coverage.
 - [x] Verified workspace builds including the Vite production bundle, type checks, repository and web lint, formatting, watch startup for config and offline frozen-lockfile consistency against isolated manifest copies. No reinstall or live infrastructure check was needed during recovery.
 
+# Completed Tasks — Phase 2.10.1
+
+- [x] Added [CI](../../.github/workflows/ci.yml) for `main` pushes, pull requests targeting `main` and manual dispatch. Verified the four official action pins against GitHub release commits and inspected their inputs.
+- [x] Ran an isolated offline frozen install from a Git archive with a copy of the local pnpm store. The lockfile stayed unchanged. Formatting, lint, type checks and builds passed. The build reused the three shared builds from type checking.
+- [x] Ran `corepack pnpm test:ci --only` after the build. All ten test tasks ran uncached and passed 46 Node and 45 Jest cases. The independent security suite passed 89 cases. Local verification needed loopback and child process permissions.
+- [x] Parsed YAML, checked Bash syntax and verified [coverage collection](../../docs/engineering/TESTING_STRATEGY.md#ci-coverage-artifact) across six workspaces and 52 sources. Missing report fixtures failed while other reports remained available. No actionlint or hosted run was available. [Phase 2.10.2](PENDING_TASKS.md#next-planned-product-work) remains open.
+
 # Development tooling — C2 implementation
 
 - [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.

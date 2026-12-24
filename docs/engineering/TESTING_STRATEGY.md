@@ -34,7 +34,7 @@ The [shared Jest configuration](../../packages/tooling/jest.config.mjs) discover
 - Worker tests exercise producer races, validation, retry classification, logging and cleanup with controlled queue and connection doubles. Shared suites test schema boundaries, [URL handling](../../packages/config/test/) and [server settings](../../packages/server-config/test/).
 - The [web configuration](../../apps/web/jest.config.mjs) uses jsdom, React Testing Library, user-event and jest-dom. A [memory router](../../apps/web/test/render.tsx) reuses the app routes. Node supplies compatible request and abort types. CSS and local media imports use a stub, and the test transform supplies an absent public API setting. The separate Vite check verifies environment replacement.
 
-DOM tests check accessible names, keyboard and menu interaction, local attachment metadata, disconnected generation, media events and fullscreen requests. They cannot verify rendering, responsive layout, real playback, native fullscreen or assistive technology. GitHub Actions CI is planned for Phase 2.10. Browser E2E checks with Playwright belong to Phase 2.11.
+DOM tests check accessible names, keyboard and menu interaction, local attachment metadata, disconnected generation, media events and fullscreen requests. They cannot verify rendering, responsive layout, real playback, native fullscreen or assistive technology. Browser E2E checks with Playwright belong to Phase 2.11.
 
 ### Jest coverage baseline
 
@@ -52,6 +52,18 @@ Phase 2.9 measured these percentages using Jest's V8 provider under Node 24.24.0
 LCOV and the JSON summaries include all 52 eligible files across the six `src` trees. The selection includes JS, JSX, TS and TSX and excludes type declarations. The API dependency loader and PostgreSQL and Redis adapters, web entry point, and worker main and demo entry points have zero Jest line coverage. Node regressions exercise some of these paths independently. Their execution, security checks and live Redis checks contribute no coverage to this table.
 
 V8 reports matching line and statement percentages here. Executing a schema declaration does not exercise every possible input. This initial baseline has no enforced threshold. Review changes against it and establish per-workspace gates once comparable runs demonstrate stability.
+
+### CI coverage artifact
+
+The [workflow](../../.github/workflows/ci.yml) runs the [CI sequence](DEVELOPMENT_GUIDELINES.md#reproduce-a-run-locally) with synthetic fixtures. It needs no private environment files, running API or worker, PostgreSQL, Redis, Docker, browser or AI provider. The [live BullMQ check](#isolated-bullmq-check) remains a separate opt-in test.
+
+Download `jest-coverage-<run_id>-<run_attempt>` within seven days. The archive preserves `apps/api`, `apps/web`, `apps/worker`, `packages/contracts`, `packages/config` and `packages/server-config`. For each workspace check the following under `coverage/`.
+
+- Confirm `index.html`, nested source pages, styles, scripts and images are present. Inspect links only for trusted reports.
+- Check `lcov.info` for source entries and `coverage-summary.json` for per-file and total metrics. Compare the HTML page count for individual sources with the LCOV entries.
+- Interpret percentages separately for each workspace. Only Jest contributes coverage. No percentage threshold applies.
+
+Missing required reports or supporting assets fail validation. After a test failure CI still tries to upload available reports. Check both the completeness and upload outcomes in the job summary before relying on the artifact. An upload can succeed with partial data.
 
 ## Isolated BullMQ check
 

@@ -31,6 +31,12 @@ Compose mounts plaintext files read-only. Git ignores the root `.infra-secrets/`
 
 The local health endpoints are unauthenticated. Readiness discloses the availability of two named dependencies. Keep the API on loopback and restrict probe access or hide dependency details before any broader exposure. Only use trusted configuration and destinations. The local Redis client sends credentials without TLS.
 
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs contributor code on a GitHub-hosted runner using `pull_request`. Its token has only `contents: read`, checkout does not persist credentials and the job receives no owner secrets or deployment permissions. Review workflow changes and verify action release tags against their full commit pins before updating them.
+
+Keep the pnpm store within GitHub's ref-scoped cache boundaries. Never restore pull request outputs into privileged jobs. Treat [coverage artifacts](docs/engineering/TESTING_STRATEGY.md#ci-coverage-artifact) as untrusted. They can contain source code, runner paths and JavaScript. Review the originating commit before opening HTML, and keep credentials and private data out of test fixtures.
+
 ## Development hooks
 
 The [shared guard](scripts/hooks/security-guard.mjs) owns the path, patch and shell policies. [Copilot](.github/hooks/security-guard.json) runs it directly. The [Codex registration](.codex/hooks.json) verifies both scripts against SHA-256 pins before running the [PreToolUse adapter](scripts/hooks/codex-security-adapter.mjs). The adapter normalizes shell and patch inputs for the guard. It returns a nested denial for blocked actions, including Git operations that require approval in Copilot. A neutral response (`{}`) leaves normal permissions intact.

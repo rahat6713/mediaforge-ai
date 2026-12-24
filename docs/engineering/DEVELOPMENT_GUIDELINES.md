@@ -113,6 +113,41 @@ Place new typed Jest cases in `test/*.spec.ts` or `test/*.spec.tsx` beside works
 
 Use `corepack pnpm test:coverage` to inspect Jest coverage locally. For a fresh verification run `corepack pnpm test:ci` and `corepack pnpm security:test` separately. The [testing strategy](TESTING_STRATEGY.md#current-focused-checks) describes individual commands, mock cleanup, coverage gaps and the opt-in Redis check.
 
+## Continuous integration
+
+[CI](../../.github/workflows/ci.yml) runs **Validate monorepo** on a standard `ubuntu-24.04` runner for pushes to `main`, pull requests targeting `main` and manual dispatch. The job times out after 20 minutes. A newer run cancels an older run for the same workflow, event and ref. Each pull request has its own ref. Ordinary feature pushes have no separate push run.
+
+The runner selects Node from `.nvmrc`, enables the Corepack pnpm shim for Turbo and checks the root `packageManager` pin. Only the pnpm store under the runner's temporary directory is cached across runs. The key includes OS, architecture and a hash of the Node pin, root manifest, workspace settings and lockfile. A miss still runs the same frozen install. Turbo uses only the job's local cache and runs tests afresh. See [CI security](../../SECURITY.md#continuous-integration).
+
+### Reproduce a run locally
+
+Use a clean checkout, follow [runtime selection](#runtime-selection) and run the following from the root with package installation authorized. Local pnpm uses its normal store. Allow child processes and temporary loopback listeners.
+
+```bash
+corepack pnpm install --frozen-lockfile
+corepack pnpm exec turbo --version
+corepack pnpm --filter @mediaforge/tooling exec esbuild --version
+corepack pnpm format:check
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm build
+corepack pnpm test:ci --only
+corepack pnpm security:test
+```
+
+Type checking builds shared dependencies. Turbo reuses them during the production build. Use `--only` **after a successful build** to keep `test:ci` from forcing those builds a second time. For a standalone run use `corepack pnpm test:ci` so Turbo builds prerequisites. Both forms force fresh test execution with two concurrent tasks and in-band Jest.
+
+Investigate the first failed step. Compare runtime pins and manifests with the lockfile for install failures. pnpm skipped the esbuild and msgpackr-extract build scripts in local Linux verification. Check the platform binary and optional dependencies if esbuild fails. Keep the existing lifecycle policy. For test failures, inspect the affected workspace logs and [coverage files](TESTING_STRATEGY.md#ci-coverage-artifact). The security suite runs separately even after a workspace test failure. It uses Node to run tracked scripts and checks the hook registration and digests without activating editor hooks.
+
+### Owner verification on GitHub
+
+Phase 2.10.2 requires an owner-supervised run. Confirm the default branch is `main`, Actions policy permits the pinned official actions, and hosted minutes, cache and artifact storage fit the account's budget. Check repository visibility, allowances and spending controls before running. No paid integration or deployment is needed.
+
+1. After owner review, deliver the workflow through the approved Git process. Inspect the pull request check targeting `main` and the push run on `main` when available. Confirm each event uses the intended commit.
+2. Once the workflow is on the default branch, open **Actions → CI → Run workflow**, select `main` and choose **Run workflow**. Check **Validate monorepo** for Ubuntu, runtime versions, cache hit or miss, frozen installation, all validation steps and fresh Node and Jest tasks. Check cache reuse on a later eligible run with unchanged inputs.
+3. Check the job summary and download the seven-day Jest artifact. Verify all six workspace paths and reports against the [artifact checklist](TESTING_STRATEGY.md#ci-coverage-artifact). Record the run URL, commit, event, job result and artifact inspection. Keep unobserved events or failures open.
+4. Only after reliable hosted checks, consider requiring **Validate monorepo** for `main` under separate owner approval. No branch protection change is part of this workflow.
+
 ## Backend API Foundation
 
 Complete [local setup](#local-infrastructure) once. Reuse the existing files on initialized hosts. Choose one startup method from the repository root.

@@ -12,7 +12,7 @@
 
 ## Not Started
 
-Work beyond Phase 2.9 — Automated Testing Infrastructure remains pending. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
+Phase 2.11 and later product milestones have not started. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
 
 ## Development tooling compatibility
 
@@ -22,9 +22,9 @@ Work beyond Phase 2.9 — Automated Testing Infrastructure remains pending. Phas
 
 ## Next planned product work
 
-Phase 2.9 awaits owner review. **Phase 2.10 — GitHub Actions CI** is the next product milestone on the [Phase 2 roadmap](../../docs/product/ROADMAP.md). It requires separate approval and has not started.
+Phase 2.9 is complete. [Phase 2.10.1](COMPLETED_TASKS.md#completed-tasks--phase-2101) is implemented and locally validated. The [Phase 2 roadmap](../../docs/product/ROADMAP.md) keeps hosted verification separate.
 
-- **2.10** — Integrate installation, lint, type checks, builds, `corepack pnpm test:ci` and separate security regressions in GitHub Actions. Review [Jest coverage gaps](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) before selecting thresholds.
+- **2.10.2** — Complete [owner-supervised GitHub Actions verification](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github). Record run evidence, cache behavior and downloaded artifact contents. Review [Jest coverage gaps](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) before selecting thresholds.
 - **2.11** — Frontend-Backend Integration and E2E Verification with Playwright.
 - **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
 
