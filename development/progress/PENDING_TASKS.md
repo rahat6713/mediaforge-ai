@@ -5,14 +5,14 @@
 - Mermaid parser validation and actual rendering (not performed).
 - Hardware-specific AI model benchmarking on the reference development host.
 - Media compatibility, output integrity, and audio/video synchronization testing against the proposed matrix and tolerances.
-- Database, authentication, real uploads, media processing, queues, AI generation, payments, and production deployment remain unimplemented; the Phase 2.3 API foundation and Phase 2.4 dashboard frontend are implemented.
+- Application database and Redis connections, data models, user authentication, real uploads, media processing, queues, AI generation, payments and production deployment remain unimplemented. Local infrastructure is available independently.
 - Final technology choices remain deferred to the roadmap phases where each option is implemented and evaluated.
 - Runtime ASK behavior verification for editor/runtime surfaces.
 - Complete post-retirement runtime verification of all six Agent Skills, including implicit selection where supported.
 
 ## Not Started
 
-Work beyond Phase 2.5 — Shared Contracts and Configuration remains pending. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
+Work beyond Phase 2.6 — Docker Compose and Local Infrastructure remains pending. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
 
 ## Development tooling compatibility
 
@@ -22,9 +22,9 @@ Work beyond Phase 2.5 — Shared Contracts and Configuration remains pending. Ph
 
 ## Next planned product work
 
-**Phase 2.6 — Docker Compose and Local Infrastructure** is the next product milestone. Work has not started and requires owner approval. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
+**Phase 2.7 — Health and Readiness Checks** is the next product milestone. Work has not started and requires owner approval. All remaining steps in the [Phase 2 roadmap](../../docs/product/ROADMAP.md) are planned.
 
-- **2.7–2.8** — Infrastructure Readiness and Background Worker Foundation.
+- **2.8** — Background Worker Foundation.
 - **2.9–2.11** — Automated Testing Foundation, Continuous Integration Foundation and Frontend-Backend Integration and E2E Verification.
 - **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
 

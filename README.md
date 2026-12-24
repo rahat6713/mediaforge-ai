@@ -2,7 +2,7 @@
 
 MediaForge AI is a local-first multimedia creation and workflow orchestration platform in development. Its design combines deterministic media tools with optional local AI models and consent-based external providers.
 
-> **Project status** — Implemented through Phase 2.5. The Express API provides service identity and liveness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. API integration, uploads, generation, database, authentication, queues and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
+> **Project status** — Implemented through Phase 2.6. The Express API provides service identity and liveness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Local PostgreSQL and Redis run independently of both apps. API integration, application data models, user authentication, queues, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
 
 ## Vision
 
@@ -52,7 +52,7 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration. **Phase 2.6 — Docker Compose and Local Infrastructure** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers local infrastructure, workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, and local infrastructure. **Phase 2.7 — Health and Readiness Checks** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
 
 ## Development Tooling
 
@@ -74,6 +74,18 @@ The API package is `@mediaforge/api` in `apps/api`. Use `corepack pnpm dev --fil
 API environment values are documented in `apps/api/.env.example`. Safe local defaults include `NODE_ENV=development`, `PORT=3000`, `HOST=127.0.0.1`, `LOG_LEVEL=info`, and an explicit `CORS_ORIGINS=http://localhost:5173` origin list. Node.js 24.24.0 and pnpm 10.34.10 are the repository-selected development runtime and package manager.
 
 The implemented API verification endpoint is `GET /api/v1` and returns `{"success":true,"data":{"service":"mediaforge-api","version":"v1"}}`. Process liveness is `GET /health/live`; dependency readiness is not implemented.
+
+## Local infrastructure
+
+Follow the [first-time setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) for Docker Compose v2, official images, `.env.infra` and private credential files. PostgreSQL and Redis publish only on `127.0.0.1` at configurable ports 5432 and 6379. Application development works independently.
+
+```bash
+corepack pnpm infra:up
+corepack pnpm infra:ps
+corepack pnpm infra:check
+```
+
+Use `corepack pnpm infra:logs redis` or `corepack pnpm infra:logs postgres` for diagnostics. `corepack pnpm infra:restart` recreates containers. Finish with `corepack pnpm infra:down`. Both operations keep named volumes.
 
 ## Hardware Assumptions
 

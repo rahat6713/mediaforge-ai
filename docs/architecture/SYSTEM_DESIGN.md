@@ -4,6 +4,8 @@
 
 The architecture is proposed except where an implementation is explicitly identified. See [current state](../../development/progress/CURRENT_STATE.md) for delivery status.
 
+**Implemented in Phase 2.6** — [Local Compose](../../compose.yaml) connects only PostgreSQL and Redis on the project's `infra` bridge. Each service has a named data volume, an authenticated container health check and an IPv4 loopback publication for host tools. The API and web app remain host processes with no database or queue connections. The diagrams below show the intended integrations. API readiness is pending.
+
 ## Architectural Style
 
 Use a modular monorepo: a React web application, a modular TypeScript API, an independent TypeScript media worker, PostgreSQL, Redis/BullMQ, and abstracted local/object storage. Python/FastAPI inference is optional and should be introduced only when a model dependency or isolation requirement justifies another process. The API and workers share versioned domain contracts and authorization rules.

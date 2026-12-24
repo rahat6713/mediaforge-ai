@@ -136,6 +136,14 @@
 - [x] Passed all 18 [focused tests](../../docs/engineering/TESTING_STRATEGY.md#current-focused-checks) with Turbo's cache bypassed. Five contract, five API configuration, five HTTP and three web checks passed. The sandbox denied local listening with `EPERM`, so the suite ran outside it. Verified both 200 responses and the 404, malformed JSON 400 and oversized body 413 errors.
 - [x] Confirmed invalid compiled API startup exits 1 with field names only. Checked browser TypeScript consumption and inspected generated dashboard JavaScript for server configuration markers. UI behavior and assets were unchanged. No new visual testing or frontend API connection was included.
 
+# Completed Tasks — Phase 2.6
+
+- [x] Added [Compose](../../compose.yaml), an [environment template](../../.env.example), lifecycle commands and a [read-only service check](../../scripts/check-infra.sh). The apps remain independent.
+- [x] Verified Docker Engine 29.1.3 and Compose 2.40.3 locally. Both default host ports were occupied. Used unique project names, alternate loopback ports and private temporary credentials. Missing files blocked startup. An empty PostgreSQL file and malformed Redis file failed closed.
+- [x] Verified PostgreSQL 17.12 with the expected UTF-8 database, role, authenticated TCP query and wrong-password rejection. Redis 7.4.12 passed authenticated PING, negative authentication, protected mode, AOF with every-second fsync, 192 MiB maxmemory and noeviction checks.
+- [x] Confirmed non-root server processes, health, loopback bindings, bridge membership, read-only secret mounts, named volume paths and effective 768/512 MiB memory limits. Generated passwords were absent from inspected Docker metadata, command lines and service logs.
+- [x] Normal shutdown retained both volumes. Recreated containers authenticated and read the disposable PostgreSQL row and Redis key. Removed isolated containers, network, verified test volumes and temporary credentials. No owner project was started.
+
 # Development tooling — C2 implementation
 
 - [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.

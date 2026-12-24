@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    pull_policy: never
+    restart: "no"
+    stop_grace_period: 45s
+    mem_limit: 768m
+    networks: [infra]
+    ports:
+      - target: 5432
+        published: "${POSTGRES_HOST_PORT:-5432}"
+        host_ip: 127.0.0.1
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    secrets: [postgres_password]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mediaforge}
+      POSTGRES_USER: ${POSTGRES_USER:-mediaforge_dev}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    # Require the generated format even when the volume is already initialized.
+    command:
+      - sh
+      - -ec
+      - |
+        awk 'length != 64 || /[^0-9a-fA-F]/ {exit 1} END {if (NR != 1) exit 1}' "$$POSTGRES_PASSWORD_FILE" ||
+          { echo 'Invalid PostgreSQL password file' >&2; exit 1; }
+        exec docker-entrypoint.sh postgres
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$(cat "$$POSTGRES_PASSWORD_FILE")"
+          psql -Xw -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c 'SELECT 1' >/dev/null 2>&1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+      start_interval: 2s
+
+  redis:
+    image: redis:7-alpine
+    pull_policy: never
+    restart: "no"
+    stop_grace_period: 30s
+    mem_limit: 512m
+    networks: [infra]
+    ports:
+      - target: 6379
+        published: "${REDIS_HOST_PORT:-6379}"
+        host_ip: 127.0.0.1
+    volumes:
+      - redis_data:/data
+    secrets: [redis_password]
+    # Feed the ACL hash through stdin and let the official entrypoint drop privileges.
+    command:
+      - sh
+      - -ec
+      - |
+        file=/run/secrets/redis_password
+        awk 'length != 64 || /[^0-9a-fA-F]/ {exit 1} END {if (NR != 1) exit 1}' "$$file" ||
+          { echo 'Invalid Redis password file' >&2; exit 1; }
+        password=$$(cat "$$file")
+        digest=$$(printf %s "$$password" | sha256sum)
+        exec docker-entrypoint.sh redis-server - <<EOF
+        user default reset on #$${digest%% *} ~* &* +@all
+        protected-mode yes
+        appendonly yes
+        appendfsync everysec
+        maxmemory 192mb
+        maxmemory-policy noeviction
+        EOF
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          REDISCLI_AUTH="$$(cat /run/secrets/redis_password)"
+          redis-cli -e ping 2>/dev/null | grep -qx PONG
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+      start_interval: 2s
+
+networks:
+  infra:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+
+secrets:
+  postgres_password:
+    file: ${MEDIAFORGE_SECRET_DIR:?Set MEDIAFORGE_SECRET_DIR in .env.infra}/postgres_password
+  redis_password:
+    file: ${MEDIAFORGE_SECRET_DIR:?Set MEDIAFORGE_SECRET_DIR in .env.infra}/redis_password

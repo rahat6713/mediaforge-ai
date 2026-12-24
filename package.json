@@ -9,6 +9,13 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "infra": "docker compose -f compose.yaml --env-file \"${MEDIAFORGE_INFRA_ENV:-.env.infra}\"",
+    "infra:up": "corepack pnpm infra up -d --pull never --wait --wait-timeout 90",
+    "infra:down": "corepack pnpm infra down",
+    "infra:ps": "corepack pnpm infra ps --all",
+    "infra:check": "bash scripts/check-infra.sh",
+    "infra:logs": "corepack pnpm infra logs --tail 100",
+    "infra:restart": "corepack pnpm infra:up --force-recreate",
     "build": "turbo run build",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "turbo run typecheck",

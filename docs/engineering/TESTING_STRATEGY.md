@@ -10,6 +10,12 @@ Run `corepack pnpm test` from the root. Add `--force` to bypass Turbo's cache. N
 
 The broader test infrastructure remains planned for Phase 2.9.
 
+## Local infrastructure checks
+
+Validate Compose without a running service or private file using `MEDIAFORGE_INFRA_ENV=.env.example corepack pnpm infra config --quiet`. This checks interpolation and syntax. After [local setup](DEVELOPMENT_GUIDELINES.md#local-infrastructure), run `corepack pnpm infra:ps` and `corepack pnpm infra:check`. The [read-only check](../../scripts/check-infra.sh) exercises PostgreSQL TCP authentication and `SELECT 1`, Redis unauthenticated rejection and authenticated PING, protected mode, AOF, fsync, memory policy and limit. These checks are separate from application tests and API readiness.
+
+For persistence or failure tests, use a unique Compose project with confirmed unused names, temporary private secrets and free loopback ports. Disable pulls. Check missing and malformed files, wrong passwords, runtime bindings, health, network membership, volume destinations, privilege settings and effective limits. Write and read a unique disposable table row and Redis key. Run normal shutdown, confirm both volumes remain, start again and verify changed container IDs, authentication and both records. Clean up only resources created by the test after matching names and Compose ownership labels. Stop on any mismatch. Never run destructive checks against development data.
+
 ## Test Pyramid
 
 - Schema and pure function unit tests.

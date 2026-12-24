@@ -21,6 +21,14 @@ Until a private reporting channel is established, do not publish exploitable det
 - External provider calls require a matching cost and privacy policy plus explicit user permission.
 - Raw prompts, credentials, and confidential media must not appear in logs.
 
+## Local infrastructure
+
+Use the [local setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) only on a trusted development host. The two services use a project bridge and publish on IPv4 loopback. Other local processes and peers on that bridge can attempt connections. Both servers run as non-root after initialization. PostgreSQL requires SCRAM on new clusters. Redis keeps protected mode and authenticates its default user with a password hash supplied through standard input.
+
+The PostgreSQL bootstrap role is a superuser. The Redis default user has full command access. Keep both credentials out of applications, browser variables, command arguments and reports. Production needs separate least-privilege roles and ACLs, managed secret rotation, transport protection and secure backups.
+
+Compose mounts plaintext files read-only. Git ignores the root `.infra-secrets/` and `.env.infra`. File paths can appear in Docker metadata. Host administrators, Docker operators and privileged processes can access files, process environments or memory, including credentials used by the PostgreSQL entrypoint and client checks. Local Compose provides no encrypted secret store or TLS setup. Restrict Docker access and protect the volumes and credential files separately.
+
 ## Development hooks
 
 The [shared guard](scripts/hooks/security-guard.mjs) owns the path, patch and shell policies. [Copilot](.github/hooks/security-guard.json) runs it directly. The [Codex registration](.codex/hooks.json) verifies both scripts against SHA-256 pins before running the [PreToolUse adapter](scripts/hooks/codex-security-adapter.mjs). The adapter normalizes shell and patch inputs for the guard. It returns a nested denial for blocked actions, including Git operations that require approval in Copilot. A neutral response (`{}`) leaves normal permissions intact.

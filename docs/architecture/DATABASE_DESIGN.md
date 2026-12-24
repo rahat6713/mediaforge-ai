@@ -1,6 +1,8 @@
 # Conceptual Database Design
 
-**Status:** Proposed conceptual design; no Prisma schema or migration is authorized in Phase 0.
+**Status** — The data model remains proposed. Phase 2.6 provides [local services](../engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) without Prisma, migrations or application tables.
+
+PostgreSQL 17 initializes a UTF-8 `mediaforge` database with the configurable bootstrap superuser `mediaforge_dev`. Its cluster persists in `postgres_data` at `/var/lib/postgresql/data`. Application roles and permissions remain Phase 3 work. Redis stores append-only data in `redis_data` at `/data`. The `everysec` policy can lose recent writes on a crash. The `noeviction` policy rejects memory-growing writes at the limit to protect future queued jobs. Volumes provide persistence across recreation. They still need separate backups.
 
 ## Storage Boundary
 

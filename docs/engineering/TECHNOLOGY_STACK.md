@@ -10,6 +10,10 @@ Phase 2.4.2–2.4.4 implementation note: the dashboard uses Tailwind CSS 4.3.5 w
 
 **Phase 2.5** — Two private TypeScript ESM packages emit JavaScript and declarations with TypeScript 5.9.3. `@mediaforge/contracts` reuses Zod 3.25.76 for response schemas and type inference. `@mediaforge/config` uses the standard URL API with no runtime dependencies. Node's built-in test runner and the installed tsx and Vite tools support focused checks.
 
+**Phase 2.6** — [Compose](../../compose.yaml) uses the official lightweight `postgres:17-alpine` and `redis:7-alpine` images. The local Redis 7 tag provided the requested 7.4 family. Verification used PostgreSQL 17.12 and Redis 7.4.12. These major tags allow patch updates through explicit pulls. No application clients, ORM or queue library are installed for this milestone.
+
+On a 16 GB host the container memory caps total 1.25 GiB. PostgreSQL gets 768 MiB and Redis gets 512 MiB. Redis limits its dataset and counted overhead to 192 MiB, leaving 320 MiB for allocator overhead, persistence buffers and copy-on-write during rewrites. This margin reduces risk without guaranteeing that every workload fits. CPU usage has no fixed quota. Monitor volume growth separately.
+
 ## Stack
 
 | Area | Proposed choice | Responsibility | Overlap/selection rationale |

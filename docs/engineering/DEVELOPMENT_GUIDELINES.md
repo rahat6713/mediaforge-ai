@@ -30,6 +30,70 @@ corepack pnpm --version
 
 Expect Node.js 24.24.0 and pnpm 10.34.10 before development or verification. Use `corepack pnpm` in place of bare `pnpm` in the examples below. Leave the global default unchanged.
 
+## Local infrastructure
+
+[Compose](../../compose.yaml) runs PostgreSQL and Redis separately from `corepack pnpm dev`. Use Bash, OpenSSL, a local Linux Docker Engine with memory limits and Compose v2 supporting `--wait` and `start_interval`. The verified versions were Engine 29.1.3 and Compose 2.40.3.
+
+### First-time setup
+
+After [runtime selection](#runtime-selection), confirm Docker targets the local machine. Check for a remote `DOCKER_HOST` override as well. Stop if the daemon is remote. Check the image cache and host ports before starting.
+
+```bash
+docker context show
+docker version
+docker compose version
+docker image ls postgres
+docker image ls redis
+ss -ltn 'sport = :5432 or sport = :6379'
+```
+
+Startup never pulls. With owner approval for registry access, run only the command for each missing official image, `docker pull postgres:17-alpine` or `docker pull redis:7-alpine`. Tags can advance. Review updates before pulling and repeat the [infrastructure checks](TESTING_STRATEGY.md#local-infrastructure-checks).
+
+Run this once from the root in a fresh checkout. It stops on existing paths. Keep the generated files private and retain them across shutdowns.
+
+```bash
+(
+  set -eC
+  umask 077
+  test ! -e .env.infra && test ! -L .env.infra || exit 1
+  mkdir -m 700 .infra-secrets
+  cat .env.example > .env.infra
+  openssl rand -hex 32 > .infra-secrets/postgres_password
+  openssl rand -hex 32 > .infra-secrets/redis_password
+)
+```
+
+The [template](../../.env.example) supplies only names, ports and a secret directory. Each password must be one line of 64 hexadecimal characters. This avoids shell and Redis configuration escaping. Keep the directory mode 700 and the files mode 600. The root scripts select `.env.infra` explicitly. Use `MEDIAFORGE_INFRA_ENV` to select another file for an isolated project. Exported shell variables override file settings. Avoid stale overrides and keep these settings out of application environment files.
+
+If a port is occupied, leave the listener alone. Set `POSTGRES_HOST_PORT=15432` and/or `REDIS_HOST_PORT=16379` in `.env.infra` after confirming availability. Container ports stay fixed. For a second instance set a distinct `COMPOSE_PROJECT_NAME`, ports and secret directory before starting. Keep the project name stable to reuse its volumes.
+
+### Start and inspect
+
+```bash
+corepack pnpm infra config --quiet
+corepack pnpm infra:up
+corepack pnpm infra:ps
+corepack pnpm infra:check
+```
+
+Startup detaches and waits up to 90 seconds for both services to become healthy. The check runs read-only queries. For troubleshooting, use `corepack pnpm infra:logs postgres` or `corepack pnpm infra:logs redis` for the last 100 lines. Omit the service to see both. Review logs locally before sharing.
+
+Use the bundled clients for authenticated access without entering a password into shell history. PostgreSQL connects over TCP. Exit psql with `\q`. The Redis example should return `PONG`.
+
+```bash
+corepack pnpm infra exec postgres sh -ec 'PGPASSWORD="$(cat "$POSTGRES_PASSWORD_FILE")" exec psql -Xw -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+corepack pnpm infra exec -T redis sh -ec 'REDISCLI_AUTH="$(cat /run/secrets/redis_password)" exec redis-cli -e ping'
+```
+
+### Restart, shutdown and recovery
+
+- `corepack pnpm infra:restart` recreates containers with current settings, keeps the named volumes and waits for health. Use it after port or file changes. Automatic restarts are disabled so failed initialization stays visible.
+- `corepack pnpm infra:down` stops and removes the containers and bridge. The next `infra:up` reuses `postgres_data` and `redis_data` in the same project. **Removing volumes destroys local data.** Avoid volume removal flags and pruning. Back up data before any recovery or major version change.
+- If setup fails, check project selection, port availability, file paths, permissions and secret format without printing the contents. Compose syntax validation alone cannot verify file contents. A timeout may leave containers running. Inspect status and logs, then shut down when finished.
+- PostgreSQL initializes the database, bootstrap superuser and password only on an empty data directory. Changing the files cannot rotate that role or rename the database. Restore matching inputs for an existing volume or coordinate an authenticated database change and update the files together. Redis reads its ACL from the supplied password at each startup. After replacing a file, recreate the container to refresh its mount.
+
+See the [security limits](../../SECURITY.md#local-infrastructure) before using these services.
+
 ## Shared packages and development builds
 
 Declare internal dependencies with `workspace:*` and import only package names. Both packages expose ESM and declarations from `dist`. Keep application and framework imports out of shared code.
