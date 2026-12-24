@@ -22,3 +22,10 @@ export {
   type ReadinessResponse,
   type ReadinessUnavailable,
 } from "./readiness.js";
+export {
+  demoJobName,
+  demoJobSchema,
+  demoResultSchema,
+  type DemoJob,
+  type DemoResult,
+} from "./demo.js";

@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.7 — Health and Readiness Checks is implemented and verified locally. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.8 — BullMQ Worker Foundation is implemented and verified locally, pending owner review. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next product milestone** — Phase 2.8 — BullMQ Worker Foundation has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.9 — Automated Testing Infrastructure has not started and awaits owner approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 
 ## Completed
 
@@ -27,7 +27,7 @@
 
 ## Implementation boundaries
 
-Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Application environment access stays inside each application. Phase 2.6 adds [local PostgreSQL and Redis](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) with separate owner setup. Phase 2.7 adds authenticated connectivity checks for both services at `GET /health/ready`. Frontend-to-API communication, application data access, queues, schemas/migrations, user authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
+Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Application environment access stays inside each application. Phase 2.6 adds [local PostgreSQL and Redis](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) with separate owner setup. Phase 2.7 adds authenticated connectivity checks for both services at `GET /health/ready`. Phase 2.8 adds a [standalone Redis demonstration worker and producer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#bullmq-worker) with shared server configuration. Frontend-to-API communication, business data access, durable workflow jobs, schemas/migrations, user authentication, real uploads, media processing, AI providers, payments, production deployment and CI workflows remain unimplemented.
 
 Copilot runs the shared guard directly. Codex verifies both executable checksums and uses a PreToolUse adapter to normalize inputs for the same policy. Enforcement depends on a trusted, active hook in the actual runtime. See [activation, verification and limitations](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#security-hook-verification).
 
@@ -36,6 +36,8 @@ Copilot runs the shared guard directly. Codex verifies both executable checksums
 Approval of the Phase 0 architectural baseline accepts the documented architectural direction and roadmap, not application functionality. The API foundation and dashboard interface do not imply integrated data, media processing, or AI generation services. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
 
 ## Validation
+
+- [Phase 2.8](COMPLETED_TASKS.md#completed-tasks--phase-28) passed 46 workspace tests, 89 security regressions and the separate disposable Redis integration test. The worker processed pending work after a clean restart. Crash-induced redelivery remains untested.
 
 - [Phase 2.7](COMPLETED_TASKS.md#completed-tasks--phase-27) passed 34 workspace tests and 89 security regressions. Native development and compiled API runs verified both dependencies. Synthetic failures verified 503 behavior and recovery without interrupting development services.
 

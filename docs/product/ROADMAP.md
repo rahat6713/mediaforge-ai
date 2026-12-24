@@ -1,6 +1,6 @@
 # Development Roadmap
 
-The owner approved Phase 0 and accepted Phase 1. Phase 2 is implemented through 2.7, with manual accessibility checks pending. Phase 2.8 awaits owner approval.
+The owner approved Phase 0 and accepted Phase 1. Phase 2 is implemented through 2.8, with manual accessibility checks pending. Phase 2.9 awaits owner approval.
 
 ## Incremental Releases
 
@@ -48,6 +48,7 @@ Phase 2 builds on Phase 1. Its goal is a reproducible local workspace with clear
 - **2.5 — Shared Contracts and Configuration.** Browser-safe Zod response schemas, inferred API types, shared URL validation, separate server and public settings, and focused contract and configuration checks.
 - **2.6 — Docker Compose and Local Infrastructure.** Verified local PostgreSQL and Redis with file-backed credentials, loopback ports, resource limits, health checks and persistence across container recreation.
 - **2.7 — Health and Readiness Checks.** The host API checks authenticated PostgreSQL and Redis connectivity concurrently, reports retryable HTTP 503 during outages and keeps process liveness independent.
+- **2.8 — BullMQ Worker Foundation.** Independent Redis worker and local producer, validated demonstration job, bounded retries and retention, graceful shutdown and [isolated delivery checks](../engineering/TESTING_STRATEGY.md#isolated-bullmq-check). Phase 7 retains durable media job orchestration.
 
 ### Planned
 
@@ -55,8 +56,7 @@ Each step requires owner approval before implementation.
 
 | Phase | Scope |
 |---|---|
-| **2.8 — BullMQ Worker Foundation** | Introduce an independent BullMQ worker with Redis connectivity, lifecycle management and graceful shutdown. Use a safe demonstration job where appropriate. Phase 7 retains durable media job orchestration. |
-| **2.9 — Automated Testing Foundation** | Establish Jest, Supertest and React Testing Library coverage for API, web and relevant shared packages. Include logging and graceful shutdown regressions where appropriate. |
+| **2.9 — Automated Testing Infrastructure** | Establish Jest, Supertest and React Testing Library coverage for API, web and relevant shared packages. Include logging and graceful shutdown regressions where appropriate. |
 | **2.10 — Continuous Integration Foundation** | Use GitHub Actions for dependency installation, linting, type checking, automated tests, builds and security regressions. Production deployment remains deferred. |
 | **2.11 — Frontend-Backend Integration and E2E Verification** | Connect the UI to the API, reconcile `localhost` and `127.0.0.1` development origins, handle availability and connectivity failures, and verify with Playwright. Keep sample activity distinct from real API results. |
 | **2.12 — Foundation Verification** | Verify the workspace, infrastructure, architecture consistency and security. Synchronize documentation, record limitations and obtain owner acceptance before Phase 3. |

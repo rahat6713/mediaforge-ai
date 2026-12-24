@@ -1,0 +1,29 @@
+{
+  "name": "@mediaforge/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "test": "node --import tsx --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "demo": "tsx src/demo.ts",
+    "test:redis": "node --test test/redis.integration.mjs"
+  },
+  "dependencies": {
+    "@mediaforge/contracts": "workspace:*",
+    "@mediaforge/server-config": "workspace:*",
+    "bullmq": "5.80.3",
+    "ioredis": "5.10.1",
+    "pino": "10.1.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@mediaforge/tooling": "workspace:*",
+    "typescript": "5.9.3",
+    "@types/node": "24.19.5",
+    "tsx": "4.21.0"
+  }
+}

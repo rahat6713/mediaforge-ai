@@ -8,6 +8,10 @@ The health service logs the first failure and subsequent recovery for each depen
 
 For persistent failures, check `corepack pnpm infra:ps` and `corepack pnpm infra:check`, then verify host port mappings and credential file access locally. PostgreSQL acquisition and execution have separate timeouts. Redis has no offline queue or command replay. Probes retry failed connections on demand after a delay starting at 100 ms and doubling up to 2 seconds. A timed-out check cannot queue more work behind a pending operation. A successful round is never cached.
 
+## Demonstration worker
+
+Watch `mediaforge-worker` for startup, readiness, active and completed jobs, stalled jobs and shutdown. Match the `mediaforge-producer` submission by job ID. A duplicate submission may have no new processing log. Failures distinguish `retrying`, `permanent` and `exhausted`. Inspect attempt and duration fields without logging job data, driver diagnostics or credentials. The worker limits generic error warnings to one per 30 seconds. API readiness does not test worker availability.
+
 ## Metrics
 
 Plan collection for API latency, workflow completion time, queue depth, worker utilization, retry and failure rate, provider latency, token consumption, estimated API cost, AI bypass rate, intent/tool/plan validity, prompt optimization behavior, resource usage, cache hit rate, media validation, and approval rate.

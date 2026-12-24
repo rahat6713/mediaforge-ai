@@ -96,14 +96,14 @@ See the [security limits](../../SECURITY.md#local-infrastructure) before using t
 
 ## Shared packages and development builds
 
-Declare internal dependencies with `workspace:*` and import only package names. Both packages expose ESM and declarations from `dist`. Keep application and framework imports out of shared code.
+Declare internal dependencies with `workspace:*` and import only package names. Shared runtime packages expose ESM and declarations from `dist`. Keep application and framework imports out of shared code.
 
-- Define API response schemas in `@mediaforge/contracts` and derive types with `z.infer`. Use `successResponseSchema(payloadSchema)` to retain the payload type. Check typed producers with `satisfies` and parse untrusted responses at the consumer boundary. Never return raw validation errors.
+- Define API response and demonstration job schemas in `@mediaforge/contracts` and derive types with `z.infer`. Use `successResponseSchema(payloadSchema)` to retain the payload type. Check typed producers with `satisfies` and parse untrusted responses at the consumer boundary. Never return raw validation errors.
 - Pass individual values to `parseHttpBaseUrl` from `@mediaforge/config`. It accepts HTTP(S) URLs without credentials, queries or fragments. The API additionally requires a root path for CORS origins and fails startup on invalid settings. Web base URLs may include a path. Invalid or absent values fall back to `http://127.0.0.1:3000`.
 
 Use the root commands `corepack pnpm dev`, `corepack pnpm typecheck`, `corepack pnpm build` and `corepack pnpm test`. Turbo builds shared dependencies first. To target one app, put the filter **after** the root task, for example `corepack pnpm dev --filter=@mediaforge/web`.
 
-Shared packages have no live compiler. Stop and restart the root dev command after editing shared source. Direct package scripts such as `corepack pnpm --filter @mediaforge/api dev` bypass Turbo. Before using them on a fresh checkout or after shared edits, run `corepack pnpm build --filter=@mediaforge/config --filter=@mediaforge/contracts` and restart any consumers.
+Shared packages have no live compiler. Stop and restart the root dev command after editing shared source. Direct package scripts such as `corepack pnpm --filter @mediaforge/api dev` bypass Turbo. Before using them on a fresh checkout or after shared edits, run `corepack pnpm build --filter=@mediaforge/config --filter=@mediaforge/contracts --filter=@mediaforge/server-config` and restart any consumers.
 
 ## Backend API Foundation
 
@@ -116,11 +116,51 @@ Complete [local setup](#local-infrastructure) once. Reuse the existing files on 
 The [API example](../../apps/api/.env.example) lists process settings. The [loader](../../apps/api/src/config/dependencies.ts) resolves relative paths from the repository root using the module location in both source and compiled builds. It never loads a generic `.env` or the examples automatically.
 
 1. Development reads `.env.infra` if present. An explicit `MEDIAFORGE_INFRA_ENV` selects a required file in any environment. Test and production skip implicit file loading. Use simple literal assignments as in the [root example](../../.env.example). Node does not expand Compose variables.
-2. Only `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST_PORT`, `REDIS_HOST_PORT` and `MEDIAFORGE_SECRET_DIR` come from that file. Exported settings win. Turbo passes the API settings only to API development. Both service ports are required integers from 1 through 65535. Neither port has an API fallback. The service hosts default to `127.0.0.1`.
+2. Only `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST_PORT`, `REDIS_HOST_PORT` and `MEDIAFORGE_SECRET_DIR` come from that file. Exported settings win. Turbo passes PostgreSQL settings only to API development. Worker development receives the Redis and shared file settings. Both service ports are required integers from 1 through 65535. Neither port has an API fallback. The service hosts default to `127.0.0.1`.
 3. The directory supplies `postgres_password` and `redis_password`. Individual `POSTGRES_PASSWORD_FILE` and `REDIS_PASSWORD_FILE` references take precedence. Each must contain 64 hexadecimal characters with at most one trailing LF or CRLF. For a future container, supply trusted service hosts, service ports, database, user and absolute mounted file paths explicitly. Keep credentials out of environment values.
 4. Missing or invalid required settings fail startup with field names only. Disable debug selectors that enable `ioredis:redis`. Restart the API after configuration or credential changes. A service outage with valid configuration leaves the API running.
 
 The pool accepts 1–10 connections (default 2) with a 10,000 ms idle timeout (1–300,000). Connection, query and command timeouts default to 1,000 ms. The parallel check deadline defaults to 2,500 ms. These timeouts accept 1–5,000 ms. Each driver timeout is capped at the check deadline. See the [manual requests and response examples](../../README.md#development-tooling) and [health diagnostics](OBSERVABILITY.md#api-health).
+
+## BullMQ worker
+
+With [local Redis](#local-infrastructure) running, start the worker from the repository root. Root `corepack pnpm dev` starts the API and web app only. The worker has no HTTP listener and needs no PostgreSQL connection.
+
+```sh
+# Terminal one, with shared builds
+corepack pnpm worker:dev
+
+# Terminal two, after "Worker ready"
+corepack pnpm --filter @mediaforge/worker demo example-1 21
+corepack pnpm --filter @mediaforge/worker demo example-1 21
+corepack pnpm --filter @mediaforge/worker demo example-2 8
+```
+
+For compiled startup, stop the development worker and run `corepack pnpm build`, then `corepack pnpm --filter @mediaforge/worker start`. Direct `corepack pnpm --filter @mediaforge/worker dev` also requires current shared builds.
+
+The [producer](../../apps/worker/src/producer.ts) submits `demo.double` to queue `demo` under the BullMQ prefix `mediaforge`. Keys start with `mediaforge:demo:`. Use separate Redis instances for independent environments. The [v1 contract](../../packages/contracts/src/demo.ts) requires a non-sensitive operation ID of 1–64 lowercase ASCII letters, digits or hyphens, starting with a letter or digit. Pass an integer from 0 to 1,000,000. The worker validates the name, ID and input and returns a validated doubled integer. The examples yield 42 and 16. Logs omit inputs and results.
+
+The ID is `double-<operationId>`. BullMQ keeps the first job while its ID exists, including after success or failure. Even a different value under that ID is ignored. Submission acknowledges the ID only. Use a fresh ID for a new operation. Removal allows resubmission. An interrupted submission may already have reached Redis. See [workflow delivery guarantees](../architecture/WORKFLOW_ENGINE.md#demonstration-queue).
+
+### Worker configuration
+
+The API and worker share [server-only file loading](../../packages/server-config/src/index.ts) and [infrastructure file precedence](#backend-api-foundation). Supply `REDIS_HOST_PORT` and either `REDIS_PASSWORD_FILE` or `MEDIAFORGE_SECRET_DIR` with `redis_password`. The default host is loopback. Keep driver tracing disabled. Export overrides before starting each relevant command. Queue tuning comes from process variables, outside the infrastructure file.
+
+| Setting | Default | Allowed integers |
+|---|---:|---:|
+| `WORKER_CONCURRENCY` | 2 | 1–8 per worker |
+| `QUEUE_ATTEMPTS` | 3 | 1–5 total attempts |
+| `QUEUE_BACKOFF_MS` | 1000 | 250–10000 |
+| `QUEUE_COMPLETED_COUNT` | 100 | 1–1000 |
+| `QUEUE_COMPLETED_AGE_SECONDS` | 3600 | 1–86400 |
+| `QUEUE_FAILED_COUNT` | 250 | 1–2000 |
+| `QUEUE_FAILED_AGE_SECONDS` | 86400 | 1–604800 |
+
+The producer records retry and retention options on each new job. Defaults permit two retries after delays of one and two seconds. Only explicitly transient failures qualify. Invalid jobs, invalid output and unclassified processor failures are permanent. Failed jobs stay in BullMQ's failed set. Age and count cleanup runs lazily as jobs finish. There is no separate dead-letter queue. These limits reduce history in the 192 MiB Redis dataset. Pending jobs can still accumulate and `noeviction` can reject writes.
+
+The API retains its own lazy probe client. A producer uses one connection without offline buffering, reconnect or command replay. Its deadline is `REDIS_CONNECT_TIMEOUT_MS` plus three times `REDIS_COMMAND_TIMEOUT_MS` (four seconds by default). A transport failure closes the producer. Create a fresh one for a later submission. The standalone command closes on every exit path.
+
+Each worker owns two BullMQ connections, including the blocking connection. Both use `maxRetriesPerRequest: null` with reconnect delays from 500 ms up to five seconds and no per-command timeout on blocking reads. Readiness waits up to ten seconds for both connections. SIGINT or SIGTERM stops fetching, drains active work and closes both connections under a single ten-second shutdown deadline. Further signals are ignored during shutdown. Startup failure, forced termination or shutdown failure exits nonzero. A stalled or interrupted job may run again.
 
 ## Frontend Application Foundation
 

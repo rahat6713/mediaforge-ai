@@ -152,6 +152,13 @@
 - [x] Confirmed healthy owner services and successful `infra:check`. Verified readiness from root and API development commands and compiled startup on isolated ports. Verified compiled liveness, service identity and controlled SIGINT and SIGTERM cleanup.
 - [x] Simulated each single failure with one synthetic socket and one live service. Both cases returned sanitized 503s with independent liveness. Automated tests covered two silent peers, injected recovery, Redis reconnection, repeated signals and listener conflicts. Owner containers remained running. Recovery after an actual container restart was not exercised.
 
+# Completed Tasks — Phase 2.8
+
+- [x] Added the [worker and local producer](../../apps/worker/), [versioned demo schemas](../../packages/contracts/src/demo.ts) and [shared server configuration](../../packages/server-config/). The worker starts explicitly. The API and dashboard remain independent.
+- [x] Passed 46 workspace tests including all 34 prior regressions. Verified synthetic outages, credential-safe errors, socket cleanup, repeated signals and deadline handling. Passed 89 security regressions outside the sandbox, workspace build and type checks, lint, formatting and frozen lockfile validation.
+- [x] Ran the [isolated Redis check](../../apps/worker/test/redis.integration.mjs). Verified source startup, CLI submission, retained duplicates including changed payloads, independent results, compiled restart with pending work, retry success on attempt two, exhaustion at three and one attempt each for permanent and malformed jobs. Peak concurrency reached two.
+- [x] Verified both shutdown signals, active-job drain and return to the observer connection alone. Confirmed removal of the disposable container. No owner services were changed. Forced crash recovery and durable business idempotency remain outside this verification.
+
 # Development tooling — C2 implementation
 
 - [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.

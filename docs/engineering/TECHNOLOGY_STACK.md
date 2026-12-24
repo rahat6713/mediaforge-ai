@@ -12,7 +12,9 @@ Phase 2.4.2–2.4.4 implementation note: the dashboard uses Tailwind CSS 4.3.5 w
 
 **Phase 2.6** — [Compose](../../compose.yaml) uses the official lightweight `postgres:17-alpine` and `redis:7-alpine` images. The local Redis 7 tag provided the requested 7.4 family. Verification used PostgreSQL 17.12 and Redis 7.4.12. These major tags allow patch updates through explicit pulls.
 
-**Phase 2.7** — The [API workspace](../../apps/api/package.json) uses `pg` 8.20.0 with development types `@types/pg` 8.18.0 and `ioredis` 5.10.1 for readiness. Node’s `util.parseEnv` reads selected infrastructure settings. No service driver enters the browser or shared packages. Prisma and BullMQ remain planned.
+**Phase 2.7** — The [API workspace](../../apps/api/package.json) uses `pg` 8.20.0 with development types `@types/pg` 8.18.0 and `ioredis` 5.10.1 for readiness. Node’s `util.parseEnv` reads selected infrastructure settings. No service driver enters the browser or shared packages. Prisma remains planned.
+
+**Phase 2.8** — The [worker](../../apps/worker/package.json) adds BullMQ 5.80.3, pinned to the same ioredis 5.10.1 as the API. It reuses Pino 10.1.0 and Zod 3.25.76. The [server configuration package](../../packages/server-config/package.json) keeps credential loading out of the browser. pnpm reported deprecated BullMQ dependencies `cron-parser@4.9.0` and `node-abort-controller@3.1.1`. Review these on the next compatible BullMQ update.
 
 On a 16 GB host the container memory caps total 1.25 GiB. PostgreSQL gets 768 MiB and Redis gets 512 MiB. Redis limits its dataset and counted overhead to 192 MiB, leaving 320 MiB for allocator overhead, persistence buffers and copy-on-write during rewrites. This margin reduces risk without guaranteeing that every workload fits. CPU usage has no fixed quota. Monitor volume growth separately.
 

@@ -50,6 +50,10 @@ Secrets come from environment/secret-manager references, not source or JSONB. Lo
 
 Rate limiting covers login and API/AI operations. Queues cap jobs and concurrency. Upload, duration, dimension, disk, RAM, CPU, timeout, and model size limits are configurable. Worker cancellation and cleanup reduce lingering resources.
 
+## Local demonstration queue
+
+Phase 2.8 runs a trusted local producer and worker with [file-backed Redis access](../../SECURITY.md). The API has no submission endpoint. Keep the shared local Redis credential confined to these trusted processes and the existing probe. A prefix cannot enforce access controls. Anyone with Redis write access can inject jobs or alter options and state. Validate the [small v1 contract](../../packages/contracts/src/demo.ts) at both boundaries, reject unsupported jobs permanently, and keep secrets and customer content out of IDs, payloads and diagnostics. Require scoped Redis ACLs and business authorization before expanding this boundary.
+
 ## Worker Isolation
 
 Media workers run unprivileged with read access only to authorized input staging and write access only to an execution-scoped output/temp directory. They receive no application secrets or unrestricted network credentials; MVP media processing has no network egress. Invoke FFmpeg with fixed argument arrays and allowlisted options, never shell interpolation. Enforce process timeout, CPU/memory/disk/output limits and cancellation; clean partial outputs. Optional provider workers use separate credentials and destination allowlists, and are not permitted to fetch user URLs. Process/container profiles may strengthen isolation where available, but are not a substitute for authorization and OS limits.

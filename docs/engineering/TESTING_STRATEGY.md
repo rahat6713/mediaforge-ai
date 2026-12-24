@@ -6,6 +6,7 @@ Run `corepack pnpm test` from the root. Add `--force` to bypass Turbo's cache. N
 
 - [Contracts](../../packages/contracts/test/) validate success payloads, endpoint literals, required error fields and nullable metadata using the compiled public exports.
 - [API](../../apps/api/test/) checks environment defaults, coercion and invalid inputs. HTTP tests bind a temporary loopback port and compare real 200, 400, 404, 413 and 503 responses with the schemas. The runner needs permission to listen on `127.0.0.1`.
+- [Worker](../../apps/worker/test/) checks typed demonstration jobs, failure classification, configuration bounds, timeouts, shutdown and socket cleanup using temporary fixtures and loopback peers.
 - [Web](../../apps/web/test/) checks public URL fallback and normalization. An in-memory Vite build verifies browser bundling of configuration and contracts independently of the disconnected dashboard.
 
 Readiness tests use temporary synthetic credentials, injected checks and loopback peers. They exercise the outage matrix, recovery, concurrency, driver timeouts, Redis authentication and reconnection, sanitization, listener conflicts and signal cleanup. They need no owner secrets, containers or external network.
@@ -13,6 +14,12 @@ Readiness tests use temporary synthetic credentials, injected checks and loopbac
 For a live check, follow [API startup](DEVELOPMENT_GUIDELINES.md#backend-api-foundation) with an unused HTTP port and run the [HTTP probes](../../README.md#development-tooling). Verify both checks are up, request IDs match errors, responses have no sensitive details and controlled termination exits 0. Use isolated synthetic endpoints for outage tests. Do not interrupt development services.
 
 The broader test infrastructure remains planned for Phase 2.9.
+
+## Isolated BullMQ check
+
+After `corepack pnpm build`, use `corepack pnpm --filter @mediaforge/worker test:redis` with permission to run disposable infrastructure on the local Docker Engine. This [separate test](../../apps/worker/test/redis.integration.mjs) requires cached `redis:7-alpine`. It disables pulls, generates temporary credentials, uses a random name, loopback port and in-memory data directory, and checks container identity before stopping it. It never targets the development Redis instance.
+
+The test checks source startup, CLI submission, validated results, retained duplicates and changed input, distinct IDs, a pending job across a clean restart into compiled code, injected retries and permanent failures, malformed input, concurrency, active-job drain and connection counts. A clean restart does not exercise crash recovery after a lock expires.
 
 ## Local infrastructure checks
 

@@ -1,3 +1,4 @@
+import { ConfigurationError, type EnvironmentInput } from "@mediaforge/server-config";
 import { parseHttpBaseUrl } from "@mediaforge/config";
 import { z } from "zod";
 
@@ -59,8 +60,7 @@ const envSchema = z.object({
 });
 
 export type AppConfig = z.infer<typeof envSchema>;
-export type EnvironmentInput = Record<string, string | undefined>;
-export class ConfigurationError extends Error {}
+export { ConfigurationError, type EnvironmentInput };
 
 export function loadEnv(input: EnvironmentInput = process.env): AppConfig {
   const result = envSchema.safeParse(input);

@@ -2,7 +2,7 @@
 
 MediaForge AI is a local-first multimedia creation and workflow orchestration platform in development. Its design combines deterministic media tools with optional local AI models and consent-based external providers.
 
-> **Project status** — Implemented through Phase 2.7. The Express API provides service identity, process liveness and PostgreSQL and Redis readiness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Frontend integration, application data models, user authentication, queues, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
+> **Project status** — Implemented through Phase 2.8. A standalone BullMQ worker doubles integers for a local queue demonstration. The Express API provides service identity, process liveness and PostgreSQL and Redis readiness with shared response contracts. The responsive React dashboard plays local media and uses demonstration data. Frontend integration, application data models, user authentication, durable business jobs, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
 
 ## Vision
 
@@ -52,7 +52,7 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure and dependency checks. **Phase 2.8 — BullMQ Worker Foundation** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers workers, testing, CI and integration before Phase 3 — Database Models and Authentication.
+The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure, dependency checks and an independent queue worker. **Phase 2.9 — Automated Testing Infrastructure** is next and requires owner approval. The [roadmap](docs/product/ROADMAP.md) covers testing, CI and integration before Phase 3 — Database Models and Authentication.
 
 ## Development Tooling
 
@@ -62,14 +62,16 @@ Follow [runtime selection](docs/engineering/DEVELOPMENT_GUIDELINES.md#runtime-se
 - `corepack pnpm format:check` verifies scoped source and configuration formatting.
 - `corepack pnpm format` formats the same scoped paths.
 - `corepack pnpm typecheck` and `corepack pnpm build` run the shared package and application tasks through Turborepo.
-- `corepack pnpm test` runs focused Node tests for contracts, configuration, HTTP responses and browser bundling.
+- `corepack pnpm test` runs focused Node tests for contracts, configuration, HTTP responses, browser bundling and the worker.
 - `corepack pnpm security:test` runs the existing security-hook regression suite independently.
-- `corepack pnpm dev` builds shared dependencies and starts both apps. Restart this command after shared source changes. The web server uses `http://127.0.0.1:5173` with strict port selection.
+- `corepack pnpm dev` builds shared dependencies and starts the API and web app. Start the worker separately. Restart this command after shared source changes. The web server uses `http://127.0.0.1:5173` with strict port selection.
 - `corepack pnpm dev --filter=@mediaforge/web` starts only the React app and builds its shared dependencies first.
+
+To try the worker after [local Redis setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure), run `corepack pnpm worker:dev`. In another shell run `corepack pnpm --filter @mediaforge/worker demo example-1 21`. The worker logs completion for `double-example-1` and stores a result of 42 in Redis. Reusing the ID while retained keeps the first payload. For compiled startup use `corepack pnpm build` followed by `corepack pnpm --filter @mediaforge/worker start`. See [worker settings and delivery limits](docs/engineering/DEVELOPMENT_GUIDELINES.md#bullmq-worker).
 
 Before starting the API, complete [local setup](docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) or supply the [required settings](docs/engineering/DEVELOPMENT_GUIDELINES.md#backend-api-foundation). The API package is `@mediaforge/api` in `apps/api`. Use `corepack pnpm dev --filter=@mediaforge/api` for API-only development or `corepack pnpm build` followed by `corepack pnpm --filter @mediaforge/api start` for compiled execution. The local default binds to `127.0.0.1:3000`. See [shared packages and development builds](docs/engineering/DEVELOPMENT_GUIDELINES.md#shared-packages-and-development-builds) before running individual package scripts.
 
-[`@mediaforge/contracts`](packages/contracts/) provides Zod schemas and inferred API types. [`@mediaforge/config`](packages/config/) validates HTTP(S) URLs without reading environment variables. The only application setting in the [web example](apps/web/.env.example) is the public `VITE_API_BASE_URL`. Its fallback is `http://127.0.0.1:3000`. The dashboard makes no API requests.
+[`@mediaforge/contracts`](packages/contracts/) provides Zod schemas and inferred API and demo job types. [`@mediaforge/config`](packages/config/) validates HTTP(S) URLs without reading environment variables. The only application setting in the [web example](apps/web/.env.example) is the public `VITE_API_BASE_URL`. Its fallback is `http://127.0.0.1:3000`. The dashboard makes no API requests.
 
 API environment values are documented in `apps/api/.env.example`. Safe local defaults include `NODE_ENV=development`, `PORT=3000`, `HOST=127.0.0.1`, `LOG_LEVEL=info`, and an explicit `CORS_ORIGINS=http://localhost:5173` origin list. Node.js 24.24.0 and pnpm 10.34.10 are the repository-selected development runtime and package manager.
 

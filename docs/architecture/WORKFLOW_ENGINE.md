@@ -1,5 +1,11 @@
 # Workflow Engine
 
+## Demonstration queue
+
+Phase 2.8 implements only the [independent BullMQ demonstration](../engineering/DEVELOPMENT_GUIDELINES.md#bullmq-worker). There is no workflow graph, business state or external side effect. The producer and worker validate version 1 of `demo.double`. A retained job ID suppresses duplicate adds, including a changed payload. The original result or failure remains until removal. Reusing a removed ID creates a new job.
+
+Execution is at least once. Native BullMQ stalled-job recovery can redeliver work after a crash or lost lock, independently of normal processor retries. Doubling the same input is safe to repeat. Job IDs and retention cannot provide exactly-once execution. Future business operations need PostgreSQL idempotency checks, leases, reconciliation and a transactional outbox as described in the [database design](DATABASE_DESIGN.md). The workflow model and recovery mechanisms below remain planned.
+
 ## Model
 
 MVP executes predefined, server-side workflow templates with a fixed graph and typed steps. Users may edit only schema-approved parameters, preview the resulting plan, and approve or reject it. MVP visualization is read-only. Dynamic user-authored DAG definitions and advanced drag-and-drop editing are deferred to Phase 11 and Phase 19 respectively. Workflow state remains separate from step execution state.

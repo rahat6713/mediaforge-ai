@@ -56,6 +56,29 @@
         "REDIS_COMMAND_TIMEOUT_MS",
         "HEALTH_CHECK_TIMEOUT_MS"
       ]
+    },
+    "@mediaforge/worker#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "NODE_ENV",
+        "LOG_LEVEL",
+        "MEDIAFORGE_INFRA_ENV",
+        "MEDIAFORGE_SECRET_DIR",
+        "REDIS_HOST",
+        "REDIS_HOST_PORT",
+        "REDIS_PASSWORD_FILE",
+        "REDIS_CONNECT_TIMEOUT_MS",
+        "REDIS_COMMAND_TIMEOUT_MS",
+        "WORKER_CONCURRENCY",
+        "QUEUE_ATTEMPTS",
+        "QUEUE_BACKOFF_MS",
+        "QUEUE_COMPLETED_COUNT",
+        "QUEUE_FAILED_COUNT",
+        "QUEUE_COMPLETED_AGE_SECONDS",
+        "QUEUE_FAILED_AGE_SECONDS"
+      ]
     }
   }
 }

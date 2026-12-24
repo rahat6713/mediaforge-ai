@@ -8,7 +8,7 @@
     "node": ">=24.24.0 <25"
   },
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=!@mediaforge/worker",
     "infra": "docker compose -f compose.yaml --env-file \"${MEDIAFORGE_INFRA_ENV:-.env.infra}\"",
     "infra:up": "corepack pnpm infra up -d --pull never --wait --wait-timeout 90",
     "infra:down": "corepack pnpm infra down",
@@ -22,7 +22,8 @@
     "test": "turbo run test",
     "format": "prettier --write \"{package.json,pnpm-workspace.yaml,turbo.json,*.config.{js,mjs,cjs},{apps,packages,scripts}/**/*.{js,mjs,cjs,jsx,tsx,ts,mts,cts,json,jsonc,yaml,yml,css,scss}}\"",
     "format:check": "prettier --check \"{package.json,pnpm-workspace.yaml,turbo.json,*.config.{js,mjs,cjs},{apps,packages,scripts}/**/*.{js,mjs,cjs,jsx,tsx,ts,mts,cts,json,jsonc,yaml,yml,css,scss}}\"",
-    "security:test": "node --test scripts/hooks/*.test.mjs"
+    "security:test": "node --test scripts/hooks/*.test.mjs",
+    "worker:dev": "turbo run dev --filter=@mediaforge/worker"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
