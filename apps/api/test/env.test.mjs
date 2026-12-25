@@ -8,7 +8,7 @@ test("development defaults exclude unrelated input", () => {
     HOST: "127.0.0.1",
     PORT: 3000,
     LOG_LEVEL: "info",
-    CORS_ORIGINS: ["http://localhost:5173"],
+    CORS_ORIGINS: ["http://127.0.0.1:5173"],
   });
 });
 

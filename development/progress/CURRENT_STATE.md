@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.10 is complete. [GitHub Actions CI](../../.github/workflows/ci.yml) is operational on `main`. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.11 is technically complete. Local and [hosted verification](COMPLETED_TASKS.md#phase-2118--hosted-verification-and-closure) succeeded. The owner controls the pending PR #1 merge and subsequent `main` synchronization. The dashboard still uses demonstration data and media generation remains disconnected. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next product milestone** — Phase 2.11 — Frontend and Backend Integration with Playwright is planned and has not started. It requires separate approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.12 — Engineering Foundation Verification and Closure has not started and requires separate approval. [Phase 3 — Database, Prisma and Authentication](../../docs/product/ROADMAP.md#phase-3--database-prisma-and-authentication) remains planned and has not started.
 
 ## Completed
 
@@ -27,7 +27,7 @@
 
 ## Implementation boundaries
 
-Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Application environment access stays inside each application. Phase 2.6 adds [local PostgreSQL and Redis](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) with separate owner setup. Phase 2.7 adds authenticated connectivity checks for both services at `GET /health/ready`. Phase 2.8 adds a [standalone Redis demonstration worker and producer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#bullmq-worker) with shared server configuration. Frontend-to-API communication, business data access, durable workflow jobs, schemas/migrations, user authentication, real uploads, media processing, AI providers, payments and production deployment remain unimplemented.
+Phases 2.1–2.5 provide the workspace, shared tooling, API foundation, demonstration dashboard, Zod response contracts and shared URL validation. Application environment access stays inside each application. Phase 2.6 adds [local PostgreSQL and Redis](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#local-infrastructure) with separate owner setup. Phase 2.7 adds authenticated connectivity checks for both services at `GET /health/ready`. Phase 2.8 adds a [standalone Redis demonstration worker and producer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#bullmq-worker) with shared server configuration. Phase 2.11 connects the dashboard to Express for [service availability](../../docs/architecture/SYSTEM_DESIGN.md#api-and-persistence-guidance). Business data access, durable workflow jobs, schemas/migrations, user authentication, real uploads, media processing, AI providers, payments and production deployment remain unimplemented.
 
 Copilot runs the shared guard directly. Codex verifies both executable checksums and uses a PreToolUse adapter to normalize inputs for the same policy. Enforcement depends on a trusted, active hook in the actual runtime. See [activation, verification and limitations](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#security-hook-verification).
 
@@ -36,6 +36,8 @@ Copilot runs the shared guard directly. Codex verifies both executable checksums
 Approval of the Phase 0 architectural baseline accepts the documented architectural direction and roadmap, not application functionality. The API foundation and dashboard interface do not imply integrated data, media processing, or AI generation services. ADRs remain Proposed; later technology choices remain deferred to their roadmap phases.
 
 ## Validation
+
+- [Phase 2.11](COMPLETED_TASKS.md#completed-tasks--phase-211) passed 208 local tests including seven Chromium cases. [Jest coverage](../../docs/engineering/TESTING_STRATEGY.md#phase-211-coverage-comparison) spans 55 sources. The [owner verified](COMPLETED_TASKS.md#owner-supervised-phase-211-verification) live infrastructure, dashboard recovery from Redis and Express outages and headed Playwright. On PR #1, CI #7 passed Ubuntu validation and all seven Chromium scenarios on Windows.
 
 - [Phase 2.10.2](COMPLETED_TASKS.md#completed-tasks--phase-2102) verified a successful push run, a second successful job with pnpm cache restoration and delivery of the Jest artifact. All 24 remote coverage metrics matched the local baseline. [CI follow-up](PENDING_TASKS.md#ci-follow-up) remains non-blocking.
 

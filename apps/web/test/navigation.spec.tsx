@@ -20,7 +20,12 @@ test("the root replaces history with the disconnected dashboard", async () => {
   ).toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Creation prompt" })).toBeEmptyDOMElement();
   expect(env.apiBaseUrl).toBe("http://127.0.0.1:3000");
-  expect(window.fetch).not.toHaveBeenCalled();
+  expect(await screen.findByText("Offline")).toHaveAccessibleName("Service connection");
+  expect(window.fetch).toHaveBeenCalledTimes(1);
+  expect(window.fetch).toHaveBeenCalledWith(
+    new URL("http://127.0.0.1:3000/api/v1"),
+    expect.objectContaining({ method: "GET" }),
+  );
 });
 
 test("every non-dashboard destination selects the corresponding planned workspace", async () => {

@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { BrandLogo } from "../common/BrandLogo";
 import { Button } from "../ui/Button";
 import { MobileNavigation } from "./MobileNavigation";
+import { ConnectionStatus } from "./ConnectionStatus";
 
 export function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -33,7 +34,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 flex h-[72px] items-center border-b border-border/80 bg-background/88 px-4 backdrop-blur-xl sm:px-6">
-      <div className="flex w-[180px] shrink-0 items-center lg:hidden">
+      <div className="flex shrink-0 items-center sm:w-[180px] lg:hidden">
         <MobileNavigation />
         <div className="hidden sm:block">
           <BrandLogo />
@@ -107,6 +108,7 @@ export function Header() {
       </Dialog.Root>
 
       <div className="ml-auto flex items-center gap-2">
+        <ConnectionStatus />
         <DropdownMenu.Root open={notificationsOpen} onOpenChange={setNotificationsOpen}>
           <DropdownMenu.Trigger asChild>
             <Button

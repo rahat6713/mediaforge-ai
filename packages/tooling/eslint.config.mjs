@@ -13,6 +13,8 @@ export default [
       "**/dist/**",
       "**/build/**",
       "**/coverage/**",
+      "**/test-results/**",
+      "**/playwright-report/**",
       "**/.turbo/**",
       "**/.vite/**",
       "**/*.tsbuildinfo",

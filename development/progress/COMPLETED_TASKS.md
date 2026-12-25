@@ -178,9 +178,91 @@
 Owner-supervised verification established that [CI](../../.github/workflows/ci.yml) is operational on `main`. Phase 2.10 is complete. [Follow-up checks](PENDING_TASKS.md#ci-follow-up) are non-blocking.
 
 - [x] **Push to `main`** — [Run 51685409610](https://github.com/rahat6713/mediaforge-ai/actions/runs/51685409610) succeeded for commit `cece43a` in 58 seconds. **Validate monorepo** took 53 seconds. Setup, installation, runtime and tool checks, formatting, lint, type checking, production builds, Node regressions, Jest coverage and security regressions passed. Coverage validation, upload, summary and cache post-processing succeeded. The 180 passing tests are the local baseline. Exact remote test counts were not extracted.
-- [x] **Cache restoration** — [Run 51686110354](https://github.com/rahat6713/mediaforge-ai/actions/runs/51686110354) completed the job successfully in 45 seconds. Its event type is unconfirmed. The pnpm cache hit restored about 78 MB. With the lockfile current, pnpm 10.34.10 completed the frozen install across all eight workspace projects in 1.4 seconds. It resolved, reused and added 658 packages with zero registry downloads. These timings do not isolate the effect of caching.
+- [x] **Manual dispatch** — The owner's workflow history screenshot confirmed that CI #2 was manually triggered and succeeded. This verifies `workflow_dispatch` for the earlier single-job workflow only.
+- [x] **Cache restoration** — [Run 51686110354](https://github.com/rahat6713/mediaforge-ai/actions/runs/51686110354) completed the job successfully in 45 seconds. The pnpm cache hit restored about 78 MB. With the lockfile current, pnpm 10.34.10 completed the frozen install across all eight workspace projects in 1.4 seconds. It resolved, reused and added 658 packages with zero registry downloads. These timings do not isolate the effect of caching.
 - [x] **Artifact delivery** — The owner downloaded `jest-coverage-51685409610-1` (252 KB as displayed by GitHub). Independent inspection outside Codex confirmed archive integrity and 129 files, including HTML pages and supporting assets, LCOV and JSON summaries for six workspaces. The calculated SHA-256 was `dacb38dafa5ebbc1bc7b8fc3ca2462091d89af4c9d60e581f590bb06c4e4fa3b`. Only the digest prefix was visible in the GitHub screenshot, and it matched.
 - [x] **Coverage consistency** — The archive represented 52 eligible sources across API (14), web (24), worker (8), contracts (4), config (1) and server config (1). All 24 Jest percentages matched the [local baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline). Node regressions run separately and contribute no Jest coverage.
+
+# Completed Tasks — Phase 2.11
+
+**TECHNICALLY COMPLETE — LOCAL AND HOSTED VERIFICATION SUCCESSFUL.** See [CI #7](#phase-2118--hosted-verification-and-closure) for the hosted results.
+
+- [x] Connected the persistent dashboard header to API identity, liveness and readiness through a [typed client](../../apps/web/src/lib/api.ts). Aligned the local API allowlist with the Vite origin. Preserved the dashboard fixtures, local composer and unavailable generation behavior.
+- [x] Verified offline frozen lockfile consistency with scripts disabled, formatting, lint, types, production builds and `corepack pnpm test:ci --only` locally. All 46 Node, 66 Jest and 89 security tests passed. [Jest reports](../../docs/engineering/TESTING_STRATEGY.md#phase-211-coverage-comparison) covered 55 source files across six workspaces. Vite warned about the 555.92 kB minified entry chunk.
+- [x] Discovered and passed all seven [browser cases](../../docs/engineering/TESTING_STRATEGY.md#playwright-browser-checks) using Playwright 1.65.1 with sandboxed managed Chromium 159.0.8154.6 on Ubuntu 22.04. Real Fetch, CORS, Express middleware, synthetic readiness failure and recovery, intercepted failures, desktop and mobile viewports, navigation, composer, attachments, local playback, pause, seeking, replay and fullscreen were exercised. No matching runner or managed browser processes remained.
+- [x] The combined local baseline is 208 passing tests with zero failures or skips. The headed run below repeats the seven browser cases. Physical devices, other browsers and full accessibility remain unverified.
+
+## Owner-supervised Phase 2.11 verification
+
+The owner supplied the following observations from the live development environment and headed browser run.
+
+- **Infrastructure** — Node.js 24.24.0 was selected. PostgreSQL and Redis containers were running and healthy. Authenticated PostgreSQL `SELECT 1` over TCP, Redis authentication enforcement, authenticated `PING`, persistence and memory configuration checks passed.
+- **Live browser** — With the frontend at `http://127.0.0.1:5173` and Express at `http://127.0.0.1:3000`, the dashboard showed **Connected**. The centralized frontend API client issued `GET /api/v1`, `GET /health/live` and `GET /health/ready`. All three returned HTTP 200.
+- **Redis unavailable** — Readiness changed from HTTP 200 to 503. The dashboard stayed rendered and showed **Unavailable** with **Retry**. During the automatic recovery exercise, the owner observed readiness responses of 503, 503 and 200 in sequence and **Connected** after Redis restoration. The screenshots alone do not establish exact retry timing or rule out manual intervention.
+- **Express offline** — With the frontend and backend started independently, the API identity request failed with `ERR_CONNECTION_REFUSED`. The dashboard stayed rendered and showed **Offline** with **Retry**. After Express restarted, the same network history showed the failed request followed by HTTP 200 for identity, liveness and readiness. The dashboard returned to **Connected**.
+
+The owner ran `corepack pnpm test:e2e --list` and found seven tests in two files under `chromium`. Then `corepack pnpm test:e2e:headed` passed all seven on one worker in 23.3 seconds with zero failures, flaky tests or skips. The owner served the HTML report with `corepack pnpm test:e2e:report` and inspected it at `http://127.0.0.1:9323`. These timings describe one run and set no performance targets.
+
+| Headed scenario | Observed time |
+|---|---:|
+| API identity, liveness, CORS and readiness across navigation | 2.9 s |
+| Structured HTTP 503 and recovery without reloading | 1.9 s |
+| Mobile drawer, Escape and destination selection | 2.2 s |
+| Fullscreen preview and browser codec handling | 3.9 s |
+| Intercepted outage and retry recovery | 2.3 s |
+| Malformed readiness response rejection | 1.8 s |
+| Stalled liveness cancellation at the client deadline | 6.9 s |
+
+## Phase 2.11.4 — Playwright GitHub Actions integration
+
+- [x] Extended [Validate monorepo](../../.github/workflows/ci.yml) after Jest coverage upload with [explicit Chromium provisioning, headless E2E and failure diagnostics](../../docs/engineering/TESTING_STRATEGY.md#browser-ci). The earlier Phase 2.10.2 hosted evidence applies to the previous workflow.
+- [x] Codex discovered seven Chromium tests in two files with `CI=true`. The workspace sandbox denied loopback listeners (`EPERM`). With loopback permitted and Chromium sandboxing enabled, all seven passed headlessly on one worker in 25.9 seconds using the existing local browser. Temporary output paths preserved the owner's report. The fixture used synthetic readiness.
+- [x] Codex checked workflow YAML, Bash syntax, unchanged action pins and prior gates, formatting, lint and cached type checks. Local collection selected the HTML report and traces from the listener failure. Raw fallback, missing output, file exclusions and simulated job summaries were checked locally.
+
+### First hosted pull request run
+
+The owner verified the `pull_request` trigger targeting `main` in [run 51693485862, job 159797370906](https://github.com/rahat6713/mediaforge-ai/actions/runs/51693485862/job/159797370906) on Ubuntu 24.04. The run failed after 1m 26s. Node/Jest, security regressions, coverage completeness, Jest artifact upload and Chromium provisioning succeeded.
+
+Playwright discovered seven cases and reported zero passed and seven failed (four integration, three intercepted) in an eight-second step with exit code 1. Multiple logs showed `Chromium sandboxing failed!` and `No usable sandbox!` during launch of `/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` with `SIGABRT`. The evidence identifies a shared launch failure. An AppArmor restriction on user namespaces is plausible but unconfirmed.
+
+Diagnostic collection, upload of `playwright-diagnostics-51693485862-1` and workflow summary generation succeeded. Both artifacts were produced by CI #4.
+
+### Phase 2.11.5 local sandbox checks
+
+On Ubuntu 22.04, Codex observed managed Chromium 159.0.8154.6 read `CHROME_DEVEL_SANDBOX` at runtime. The system helper matched the bundled helper byte for byte. The former CI permission check accepted the system helper and rejected ten unsafe or missing configurations. With the setting supplied, all seven headless tests passed on one worker in 24.5 seconds. Separate launches with and without the setting reported the namespace sandbox, PID and network namespaces and Seccomp-BPF. The setuid fallback remains unverified.
+
+### CI #5 pull request synchronization
+
+The owner confirmed that updating PR #1 with `46b07a7` automatically triggered [run 51758790746, job 160008829889](https://github.com/rahat6713/mediaforge-ai/actions/runs/51758790746/job/160008829889). Formatting, lint, type checks, builds, Node/Jest, security regressions, coverage verification and Jest upload passed. Chromium and runner dependency provisioning succeeded in 34 seconds.
+
+Helper validation rejected `/opt` and exited 1. The combined error did not identify the failed condition. **No browser tests ran.** Playwright diagnostic collection and upload were skipped. The job summary succeeded. Phase 2.11.6 added read-only diagnostics to identify the blocker.
+
+### CI #6 sandbox evidence
+
+The owner reported that [run 51759919574, job 160012472758](https://github.com/rahat6713/mediaforge-ai/actions/runs/51759919574/job/160012472758) provisioned Chromium in 15 seconds on Ubuntu 24.04. AppArmor restricted unprivileged user namespaces. The runner (UID/GID 1001) could write to `/opt`, `/opt/google`, `/opt/google/chrome` and `chrome-sandbox`. All four were root-owned with mode `0777`. The helper lacked setuid even though the mount allowed it. Preparation failed and both browser execution and failure collection were skipped.
+
+Phase 2.11.7 retired the helper and moved [browser CI](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) to a dependent Windows job. Codex discovered seven tests across two files and passed all seven on one worker in 12.6 seconds locally on Linux.
+
+## Phase 2.11.8 — Hosted verification and closure
+
+On 25 December 2026, the owner verified that [CI #7](https://github.com/rahat6713/mediaforge-ai/actions/runs/51761157596) succeeded in **2m 58s** on the `pull_request` event (`synchronize`) for [PR #1](https://github.com/rahat6713/mediaforge-ai/pull/1). The run produced one artifact, Jest coverage.
+
+- **Validate monorepo** (`ubuntu-24.04`, 1m 17s) passed Node.js and Jest regressions, security regressions, coverage completeness, Jest artifact upload and summary generation. The 208-test baseline and [Phase 2.11 coverage percentages](../../docs/engineering/TESTING_STRATEGY.md#phase-211-coverage-comparison) are local measurements.
+- **[Playwright Chromium](https://github.com/rahat6713/mediaforge-ai/actions/runs/51761157596/job/160017016528)** (`windows-latest`, 1m 33s) passed checkout, Node.js setup, pinned pnpm activation through Corepack, platform-specific pnpm caching, frozen installation (12s) and full managed Chromium provisioning (9s). The 33s browser step included three successful shared builds (1.938s, zero cached) and Playwright execution (29.9s). The browser summary and post-job cleanup succeeded. The post-job pnpm cache step took 7s.
+
+**Hosted Chromium results** — One worker ran seven tests in 29.9 seconds. All seven passed with zero failures and zero skips. Failure diagnostic collection and upload were correctly skipped.
+
+| Scenario | Result | Duration |
+|---|---|---:|
+| Real API verifies identity, liveness, CORS and readiness across navigation | PASS | 8.4 s |
+| Real API returns a structured 503 and recovers without reloading | PASS | 897 ms |
+| Mobile drawer supports Escape and destination selection | PASS | 1.0 s |
+| Local preview supports fullscreen and handles browser codec availability | PASS | 1.8 s |
+| Intercepted outage keeps mobile creation local and retry restores the connection | PASS | 1.1 s |
+| Intercepted malformed readiness is rejected without rendering the body | PASS | 899 ms |
+| Intercepted stalled liveness is aborted at the client deadline | PASS | 6.1 s |
+
+CI #7 verified the current workflow with [`chromiumSandbox: true`](../../apps/web/e2e/playwright.config.ts). Internal Windows sandbox mechanisms were not independently inspected. The owner retains control of the [pending PR merge and subsequent `main` synchronization](PENDING_TASKS.md#ci-follow-up).
 
 # Development tooling — C2 implementation
 

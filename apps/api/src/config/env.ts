@@ -31,7 +31,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z
     .string()
     .optional()
-    .default("http://localhost:5173")
+    .default("http://127.0.0.1:5173")
     .transform((value, context) => {
       const origins = value
         .split(",")

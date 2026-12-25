@@ -12,7 +12,7 @@
 
 ## Not Started
 
-Phase 2.11 and later product milestones have not started. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
+Phase 2.12 and later product milestones have not started. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
 
 ## Development tooling compatibility
 
@@ -22,17 +22,18 @@ Phase 2.11 and later product milestones have not started. Phase 0 approval accep
 
 ## CI follow-up
 
-[Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. These items are non-blocking.
+[CI #7](COMPLETED_TASKS.md#phase-2118--hosted-verification-and-closure) completed Phase 2.11 technical verification. These follow-ups are non-blocking.
 
-- Confirm the `pull_request` trigger on the next genuine pull request targeting `main`.
-- Confirm `workflow_dispatch` from [GitHub run metadata](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github) when available. The second successful job has no confirmed event type.
+- The owner controls the pending [PR #1](https://github.com/rahat6713/mediaforge-ai/pull/1) merge and subsequent `main` synchronization. Verify the post-merge `push` run when available.
+- [CI #2](COMPLETED_TASKS.md#completed-tasks--phase-2102) verified manual dispatch for the earlier workflow. Confirm `workflow_dispatch` for the two-job workflow on a future [manual run](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github).
+- Verify [Windows failure artifact delivery](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) on a genuine browser failure. Monitor the additional Windows runner time and resource consumption.
 - Consider branch protection after verifying reliable pull request checks and obtaining owner approval.
 - Consider optional per-workspace regression thresholds once the [Jest baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) is stable across comparable runs.
 
 ## Next planned product work
 
-- **2.11** — [Frontend and Backend Integration with Playwright](../../docs/product/ROADMAP.md) is the next planned milestone and has not started.
-- **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
+- **Phase 2.12 — [Engineering Foundation Verification and Closure](../../docs/product/ROADMAP.md#planned)** is next and has not started. It requires separate approval. Investigate Vite's 555.92 kB minified entry chunk warning during this phase.
+- **Phase 3 — Database, Prisma and Authentication** is planned and has not started. Obtain owner acceptance of Phase 2.12 first.
 
 Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
 
