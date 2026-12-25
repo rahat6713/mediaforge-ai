@@ -43,3 +43,6 @@ Thumbs.db
 
 # Owner-local Codex settings. Keep the example and hooks visible.
 /.codex/config.toml
+
+playwright-report/
+test-results/

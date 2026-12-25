@@ -6,3 +6,6 @@ development/**
 scripts/hooks/**
 
 **/coverage/**
+
+playwright-report/
+test-results/

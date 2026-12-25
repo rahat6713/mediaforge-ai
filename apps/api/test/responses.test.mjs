@@ -27,7 +27,7 @@ for (const [path, schema] of [
   ["/health/live", livenessResponseSchema],
 ]) {
   test(`GET ${path} returns its success contract`, async () => {
-    const origin = "http://localhost:5173";
+    const origin = "http://127.0.0.1:5173";
     const response = await globalThis.fetch(baseUrl + path, { headers: { origin } });
     assert.equal(response.status, 200);
     assert.ok(response.headers.get("x-request-id"));

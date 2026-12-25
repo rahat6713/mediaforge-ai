@@ -30,6 +30,23 @@
       "outputs": [],
       "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**"]
     },
+    "@mediaforge/web#typecheck": {
+      "dependsOn": ["^build", "@mediaforge/server-config#build"],
+      "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**", "../api/src/**"],
+      "outputs": []
+    },
+    "@mediaforge/web#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["VITE_API_BASE_URL"]
+    },
+    "@mediaforge/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "../../packages/tooling/**", ".env*"],
+      "env": ["VITE_API_BASE_URL"],
+      "outputs": ["dist/**"]
+    },
     "@mediaforge/api#dev": {
       "dependsOn": ["^build"],
       "cache": false,
