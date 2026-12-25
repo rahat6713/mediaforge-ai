@@ -182,6 +182,42 @@ Owner-supervised verification established that [CI](../../.github/workflows/ci.y
 - [x] **Artifact delivery** — The owner downloaded `jest-coverage-51685409610-1` (252 KB as displayed by GitHub). Independent inspection outside Codex confirmed archive integrity and 129 files, including HTML pages and supporting assets, LCOV and JSON summaries for six workspaces. The calculated SHA-256 was `dacb38dafa5ebbc1bc7b8fc3ca2462091d89af4c9d60e581f590bb06c4e4fa3b`. Only the digest prefix was visible in the GitHub screenshot, and it matched.
 - [x] **Coverage consistency** — The archive represented 52 eligible sources across API (14), web (24), worker (8), contracts (4), config (1) and server config (1). All 24 Jest percentages matched the [local baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline). Node regressions run separately and contribute no Jest coverage.
 
+# Completed Tasks — Phase 2.11
+
+- [x] Connected the persistent dashboard header to API identity, liveness and readiness through a [typed client](../../apps/web/src/lib/api.ts). Aligned the local API allowlist with the Vite origin. Preserved the dashboard fixtures, local composer and unavailable generation behavior.
+- [x] Verified offline frozen lockfile consistency with scripts disabled, formatting, lint, types, production builds and `corepack pnpm test:ci --only` locally. All 46 Node, 66 Jest and 89 security tests passed. [Jest reports](../../docs/engineering/TESTING_STRATEGY.md#phase-211-coverage-comparison) covered 55 source files across six workspaces. Vite warned about the 555.92 kB minified entry chunk.
+- [x] Discovered and passed all seven [browser cases](../../docs/engineering/TESTING_STRATEGY.md#playwright-browser-checks) using Playwright 1.65.1 with sandboxed managed Chromium 159.0.8154.6 on Ubuntu 22.04. Real Fetch, CORS, Express middleware, synthetic readiness failure and recovery, intercepted failures, desktop and mobile viewports, navigation, composer, attachments, local playback, pause, seeking, replay and fullscreen were exercised. No matching runner or managed browser processes remained.
+- [x] The combined local baseline is 208 passing tests with zero failures or skips. The headed run below repeats the seven browser cases. Physical devices, other browsers and full accessibility remain unverified.
+
+## Owner-supervised Phase 2.11 verification
+
+The owner supplied the following observations from the live development environment and headed browser run.
+
+- **Infrastructure** — Node.js 24.24.0 was selected. PostgreSQL and Redis containers were running and healthy. Authenticated PostgreSQL `SELECT 1` over TCP, Redis authentication enforcement, authenticated `PING`, persistence and memory configuration checks passed.
+- **Live browser** — With the frontend at `http://127.0.0.1:5173` and Express at `http://127.0.0.1:3000`, the dashboard showed **Connected**. The centralized frontend API client issued `GET /api/v1`, `GET /health/live` and `GET /health/ready`. All three returned HTTP 200.
+- **Redis unavailable** — Readiness changed from HTTP 200 to 503. The dashboard stayed rendered and showed **Unavailable** with **Retry**. During the automatic recovery exercise, the owner observed readiness responses of 503, 503 and 200 in sequence and **Connected** after Redis restoration. The screenshots alone do not establish exact retry timing or rule out manual intervention.
+- **Express offline** — With the frontend and backend started independently, the API identity request failed with `ERR_CONNECTION_REFUSED`. The dashboard stayed rendered and showed **Offline** with **Retry**. After Express restarted, the same network history showed the failed request followed by HTTP 200 for identity, liveness and readiness. The dashboard returned to **Connected**.
+
+The owner ran `corepack pnpm test:e2e --list` and found seven tests in two files under `chromium`. Then `corepack pnpm test:e2e:headed` passed all seven on one worker in 23.3 seconds with zero failures, flaky tests or skips. The owner served the HTML report with `corepack pnpm test:e2e:report` and inspected it at `http://127.0.0.1:9323`. These timings describe one run and set no performance targets.
+
+| Headed scenario | Observed time |
+|---|---:|
+| API identity, liveness, CORS and readiness across navigation | 2.9 s |
+| Structured HTTP 503 and recovery without reloading | 1.9 s |
+| Mobile drawer, Escape and destination selection | 2.2 s |
+| Fullscreen preview and browser codec handling | 3.9 s |
+| Intercepted outage and retry recovery | 2.3 s |
+| Malformed readiness response rejection | 1.8 s |
+| Stalled liveness cancellation at the client deadline | 6.9 s |
+
+## Phase 2.11.4 — Playwright GitHub Actions integration
+
+- [x] Extended [Validate monorepo](../../.github/workflows/ci.yml) after Jest coverage upload with [explicit Chromium provisioning, headless E2E and failure diagnostics](../../docs/engineering/TESTING_STRATEGY.md#browser-ci). The earlier Phase 2.10.2 hosted evidence applies to the previous workflow.
+- [x] Codex discovered seven Chromium tests in two files with `CI=true`. The workspace sandbox denied loopback listeners (`EPERM`). With loopback permitted and Chromium sandboxing enabled, all seven passed headlessly on one worker in 25.9 seconds using the existing local browser. Temporary output paths preserved the owner's report. The fixture used synthetic readiness.
+- [x] Codex checked workflow YAML, Bash syntax, unchanged action pins and prior gates, formatting, lint and cached type checks. Local collection selected the HTML report and traces from the listener failure. Raw fallback, missing output, file exclusions and simulated job summaries were checked locally.
+
+Owner review and [hosted Phase 2.11 verification](PENDING_TASKS.md#ci-follow-up) remain pending.
+
 # Development tooling — C2 implementation
 
 - [x] Documented per-shell NVM selection, shared policies, scoped instructions and dual-client skill invocation. Synchronized the Phase 2 roadmap and current implementation status.

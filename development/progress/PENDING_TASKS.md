@@ -12,7 +12,7 @@
 
 ## Not Started
 
-Phase 2.11 and later product milestones have not started. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
+Phase 2.12 and later product milestones have not started. Phase 0 approval accepts the documented direction only. Phase 1 development tooling and security automation are completed and owner-accepted.
 
 ## Development tooling compatibility
 
@@ -22,7 +22,9 @@ Phase 2.11 and later product milestones have not started. Phase 0 approval accep
 
 ## CI follow-up
 
-[Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. These items are non-blocking.
+**Phase 2.11.4** — After the owner pushes the changes, [verify the updated job on GitHub](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github). Check runner provisioning, sandboxed Chromium on Ubuntu 24.04, E2E results, summary, timing, updated Jest coverage and absence of browser artifacts on success. On a genuine E2E failure, confirm job failure, availability of earlier coverage and [diagnostic delivery](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) when files exist.
+
+[Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. Its remaining follow-ups are non-blocking.
 
 - Confirm the `pull_request` trigger on the next genuine pull request targeting `main`.
 - Confirm `workflow_dispatch` from [GitHub run metadata](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github) when available. The second successful job has no confirmed event type.
@@ -31,8 +33,9 @@ Phase 2.11 and later product milestones have not started. Phase 0 approval accep
 
 ## Next planned product work
 
-- **2.11** — [Frontend and Backend Integration with Playwright](../../docs/product/ROADMAP.md) is the next planned milestone and has not started.
-- **2.12** — Foundation Verification and owner acceptance before **Phase 3 — Database Models and Authentication**.
+- Owner review of the [locally verified Phase 2.11 changes](COMPLETED_TASKS.md#completed-tasks--phase-211) remains pending.
+- Measure the impact of Vite's 555.92 kB minified entry chunk warning before deciding on bundle changes.
+- **2.12** — [Foundation Verification and Closure](../../docs/product/ROADMAP.md) is next, subject to separate approval. Obtain owner acceptance before **Phase 3 — Database Models and Authentication**.
 
 Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
 

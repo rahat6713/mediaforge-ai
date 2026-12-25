@@ -4,6 +4,12 @@
 
 Security is based on least privilege, input validation, controlled execution, user isolation, explicit data-sharing consent, and auditable state transitions.
 
+## Dashboard connectivity
+
+The [browser client](../../apps/web/src/lib/api.ts) accepts a validated public HTTP(S) base and uses fixed relative GET paths. Fetch omits credentials, rejects redirects and bypasses cached responses. The API grants browser access to explicit [configured origins](../engineering/DEVELOPMENT_GUIDELINES.md#frontend-application-foundation) without credentials. CORS alone cannot authorize a caller.
+
+Only schema-checked success data and normalized failures cross the client boundary. Errors retain the HTTP status when available and bounded request or correlation identifiers from validated errors or a readable request ID header. The header UI displays local labels and keeps raw bodies, exception messages, identifiers and dependency details private. Keep browser traces and reports local and use synthetic inputs.
+
 ## Authentication and Authorization
 
 - Passwords use a reviewed adaptive password hashing algorithm; plaintext and unsalted hashes are prohibited.

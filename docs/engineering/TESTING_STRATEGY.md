@@ -6,12 +6,13 @@ Run commands from the repository root using the [selected runtime](DEVELOPMENT_G
 
 | Command | Scope |
 |---|---|
-| `corepack pnpm test` | All 46 Node regressions and 45 Jest tests. Append `--force` to bypass cached results. |
+| `corepack pnpm test` | All 46 Node regressions and 66 Jest tests. Append `--force` to bypass cached results. |
 | `corepack pnpm test:unit` | Jest unit, HTTP and component suites only. |
 | `corepack pnpm test:watch --filter=@mediaforge/web` | Turbo watches inputs and reruns affected Jest tasks. Omit the filter for all workspaces. |
 | `corepack pnpm test:coverage` | Jest with terminal, HTML, LCOV and JSON summaries. |
 | `corepack pnpm test:ci` | Uncached Node regressions and one non-interactive Jest coverage run per workspace. |
 | `corepack pnpm security:test` | The 89 hook regressions in `scripts/hooks/*.test.mjs`, run independently. |
+| `corepack pnpm test:e2e` | [Headless Chromium checks](#playwright-browser-checks) with isolated Vite and Express listeners. |
 
 Filter a root task with `corepack pnpm test --filter=@mediaforge/api`, `corepack pnpm test --filter=@mediaforge/worker` or another package name. After [building shared packages](DEVELOPMENT_GUIDELINES.md#shared-packages-and-development-builds), run a single file with `corepack pnpm --filter @mediaforge/api test:unit --runTestsByPath test/http.spec.ts`. Add `-t preflight` to select a test name. For a single Node file use `corepack pnpm --filter @mediaforge/api exec node --import tsx --test test/env.test.mjs`.
 
@@ -22,7 +23,7 @@ Node's built-in runner owns the existing top-level `test/*.test.mjs` files via `
 - [Contracts](../../packages/contracts/test/) validate success payloads, endpoint literals, required error fields and nullable metadata using the compiled public exports.
 - [API](../../apps/api/test/) checks environment defaults, coercion and invalid inputs. HTTP tests bind a temporary loopback port and compare real 200, 400, 404, 413 and 503 responses with the schemas. The runner needs permission to listen on `127.0.0.1`.
 - [Worker](../../apps/worker/test/) checks typed demonstration jobs, failure classification, configuration bounds, timeouts, shutdown and socket cleanup using temporary fixtures and loopback peers.
-- [Web](../../apps/web/test/) checks public URL fallback and normalization. An in-memory Vite build verifies browser bundling of configuration and contracts independently of the disconnected dashboard.
+- [Web](../../apps/web/test/) checks public URL fallback and normalization. An in-memory Vite build verifies browser bundling of configuration and contracts independently of the dashboard.
 
 Readiness tests use temporary synthetic credentials, injected checks and loopback peers. They exercise the outage matrix, recovery, concurrency, driver timeouts, Redis authentication and reconnection, sanitization, listener conflicts and signal cleanup. They need no owner secrets, containers or external network.
 
@@ -34,7 +35,36 @@ The [shared Jest configuration](../../packages/tooling/jest.config.mjs) discover
 - Worker tests exercise producer races, validation, retry classification, logging and cleanup with controlled queue and connection doubles. Shared suites test schema boundaries, [URL handling](../../packages/config/test/) and [server settings](../../packages/server-config/test/).
 - The [web configuration](../../apps/web/jest.config.mjs) uses jsdom, React Testing Library, user-event and jest-dom. A [memory router](../../apps/web/test/render.tsx) reuses the app routes. Node supplies compatible request and abort types. CSS and local media imports use a stub, and the test transform supplies an absent public API setting. The separate Vite check verifies environment replacement.
 
-DOM tests check accessible names, keyboard and menu interaction, local attachment metadata, disconnected generation, media events and fullscreen requests. They cannot verify rendering, responsive layout, real playback, native fullscreen or assistive technology. Browser E2E checks with Playwright belong to Phase 2.11.
+DOM tests check accessible names, keyboard and menu interaction, local attachment metadata, disconnected generation, media events and fullscreen requests. They cannot verify rendering, responsive layout, real playback, native fullscreen or assistive technology. The web suite also covers the [client](../../apps/web/test/api.spec.ts) and [connection lifecycle](../../apps/web/test/connectivity.spec.tsx) using controlled Fetch and timers.
+
+### Playwright browser checks
+
+Use the pinned runtime and a frozen workspace install. Package installation, development, builds and unit tests do not download browsers. With download approval, provision the matching managed Chromium and Playwright FFmpeg helper separately. The `chromium` channel launches full Chromium in both headless and headed mode, so omit the headless shell. Linux needs runtime libraries and permission to use the browser sandbox, plus a display for headed mode. Resolve missing libraries with the owner before local system changes.
+
+```bash
+corepack pnpm exec playwright install --no-shell chromium
+corepack pnpm test:e2e --list
+corepack pnpm test:e2e
+corepack pnpm test:e2e:headed
+corepack pnpm test:e2e integration.e2e.ts
+corepack pnpm test:e2e -g "structured 503"
+corepack pnpm test:e2e:report
+```
+
+The [configuration](../../apps/web/e2e/playwright.config.ts) uses one worker, fresh browser contexts, headless Chromium by default, a 30-second test timeout and eight-second assertion and action limits. The root command builds shared prerequisites first. The [worker fixture](../../apps/web/e2e/fixture.ts) creates its own two loopback listeners on OS-assigned ports. Vite serves the actual React app with an explicit public API URL and environment file loading disabled. Express uses `createApp` with the exact Vite origin and in-memory readiness. The fixture closes Vite and both servers during teardown. There is no test control route or owner-process reuse.
+
+- [Integration](../../apps/web/e2e/integration.e2e.ts) uses real browser requests, CORS, Express middleware and response contracts, including a 503 and recovery. Readiness is synthetic. These checks exercise neither PostgreSQL nor Redis. UI cases cover navigation, search, desktop and mobile viewport overflow, the drawer, fullscreen and local preview controls. Browsers without AVC support exercise the fallback.
+- [Intercepted cases](../../apps/web/e2e/intercepted.e2e.ts) abort identity, stall liveness or return malformed readiness. They check the deadline, local attachment metadata, disconnected generation, safe feedback and manual recovery.
+
+Inspect the ignored HTML report in `playwright-report/`. Screenshots and traces under `test-results/` are retained on failure. Use synthetic data because traces can capture page contents and HTTP traffic. Browser runs contribute no Jest coverage. Chromium viewports provide no physical mobile, cross-browser or assistive-technology certification.
+
+#### Browser CI
+
+After successful validation and [Jest coverage upload](#ci-coverage-artifact), **Validate monorepo** runs `corepack pnpm exec playwright install --with-deps --no-shell chromium` on the disposable Ubuntu runner. Only CI provisions OS dependencies this way. The job uses the locked Playwright CLI without a browser cache. It allows up to ten minutes for provisioning and five for `corepack pnpm test:e2e` within the existing 20-minute job limit.
+
+The same single worker runs sandboxed Chromium headlessly. Playwright rejects focused tests and fails on empty discovery. Provisioning errors and test failures fail the job. There are no retries. Screenshots on failure and `retain-on-failure` traces cover the first attempt without recording video. The summary reports step outcomes and diagnostic availability. Jest coverage uploaded earlier remains available after browser failures.
+
+Only a failed E2E step triggers collection for `playwright-diagnostics-<run_id>-<run_attempt>` (seven days). CI selects the HTML index, report attachments and trace viewer from `playwright-report/`. If the index or attachment directory is missing, it also looks for failure screenshots, traces and error context in `test-results/*-chromium/`. Missing diagnostics leave the step failure intact and the upload skipped. Treat all pull request artifacts as untrusted. Review the originating code before opening reports or traces and keep them out of privileged jobs.
 
 ### Jest coverage baseline
 
@@ -53,9 +83,13 @@ LCOV and the JSON summaries include all 52 eligible files across the six `src` t
 
 V8 reports matching line and statement percentages here. Executing a schema declaration does not exercise every possible input. This initial baseline has no enforced threshold. Review changes against it and consider per-workspace gates once comparable runs demonstrate stability.
 
+### Phase 2.11 coverage comparison
+
+Local verification now covers 55 eligible sources. Web has 3 Node tests and 36 Jest tests. Jest statements and lines rose from 97.94% to 98.17%, branches from 90.90% to 93.24% and functions from 98.33% to 98.68%. The other five workspaces matched the Phase 2.9 table. All lines and functions in the three new web modules ran. Branch coverage reached 98.18% for the client, 97.72% for the hook and 100% for the status component. V8 marked branches at the client's cleanup block and the hook's cancellation guard as uncovered. Separate tests exercise abort, listener removal, timers and stale responses.
+
 ### CI coverage artifact
 
-The [workflow](../../.github/workflows/ci.yml) runs the [CI sequence](DEVELOPMENT_GUIDELINES.md#reproduce-a-run-locally) with synthetic fixtures. It needs no private environment files, running API or worker, PostgreSQL, Redis, Docker, browser or AI provider. The [live BullMQ check](#isolated-bullmq-check) remains a separate opt-in test.
+The [workflow](../../.github/workflows/ci.yml) runs the [CI sequence](DEVELOPMENT_GUIDELINES.md#reproduce-a-run-locally) with synthetic fixtures. It needs no private environment files, owner-running API or worker, PostgreSQL, Redis, Docker or AI provider. The [live BullMQ check](#isolated-bullmq-check) remains a separate opt-in test.
 
 Download `jest-coverage-<run_id>-<run_attempt>` within seven days. The archive preserves `apps/api`, `apps/web`, `apps/worker`, `packages/contracts`, `packages/config` and `packages/server-config`. For each workspace check the following under `coverage/`.
 

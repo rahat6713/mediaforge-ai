@@ -107,7 +107,7 @@ Shared packages have no live compiler. Stop and restart the root dev command aft
 
 ## Automated testing
 
-Use `corepack pnpm test` for the full workspace suite. Root filters such as `corepack pnpm test --filter=@mediaforge/worker` retain shared build ordering. Use `corepack pnpm test:unit` for Jest alone or `corepack pnpm test:watch --filter=@mediaforge/web` during UI work. The watch command is opt-in.
+Use `corepack pnpm test` for workspace Node and Jest checks. The [Chromium suite](TESTING_STRATEGY.md#playwright-browser-checks) runs separately with `corepack pnpm test:e2e`. Root filters such as `corepack pnpm test --filter=@mediaforge/worker` retain shared build ordering. Use `corepack pnpm test:unit` for Jest alone or `corepack pnpm test:watch --filter=@mediaforge/web` during UI work. The watch command is opt-in.
 
 Place new typed Jest cases in `test/*.spec.ts` or `test/*.spec.tsx` beside workspace-local helpers. Import test APIs from `@jest/globals` and use accessible queries for React interactions. Keep existing Node regressions in `test/*.test.mjs`. Run `corepack pnpm typecheck` because the test transform only transpiles source.
 
@@ -137,6 +137,8 @@ corepack pnpm security:test
 
 Type checking builds shared dependencies. Turbo reuses them during the production build. Use `--only` **after a successful build** to keep `test:ci` from forcing those builds a second time. For a standalone run use `corepack pnpm test:ci` so Turbo builds prerequisites. Both forms force fresh test execution with two concurrent tasks and in-band Jest.
 
+CI verifies and uploads Jest coverage before it provisions Chromium and runs `corepack pnpm test:e2e`. To reproduce this last check, follow [local browser setup](TESTING_STRATEGY.md#playwright-browser-checks) and run the same test command. The shared build prerequisites can use Turbo's local cache. Keep [hosted OS provisioning](TESTING_STRATEGY.md#browser-ci) confined to the disposable runner.
+
 Investigate the first failed step. Compare runtime pins and manifests with the lockfile for install failures. pnpm skipped the esbuild and msgpackr-extract build scripts in local Linux verification. Check the platform binary and optional dependencies if esbuild fails. Keep the existing lifecycle policy. For test failures, inspect the affected workspace logs and [coverage files](TESTING_STRATEGY.md#ci-coverage-artifact). The security suite runs separately even after a workspace test failure. It uses Node to run tracked scripts and checks the hook registration and digests without activating editor hooks.
 
 ### Owner verification on GitHub
@@ -146,7 +148,8 @@ Investigate the first failed step. Compare runtime pins and manifests with the l
 1. On the next genuine pull request targeting `main`, confirm the `pull_request` event and intended commit. Check the corresponding `push` event on `main` after merge.
 2. For a manual run, open **Actions → CI → Run workflow**, select `main` and choose **Run workflow**. Confirm the event is `workflow_dispatch`. Check **Validate monorepo** for Ubuntu, runtime versions, cache hit or miss, frozen installation, all validation steps and fresh Node and Jest tasks. Check cache reuse on a later eligible run with unchanged inputs.
 3. Check the job summary and download the seven-day Jest artifact. Verify all six workspace paths and reports against the [artifact checklist](TESTING_STRATEGY.md#ci-coverage-artifact). Record the run URL, commit, event, job result and artifact inspection. Keep unobserved events or failures open.
-4. Only after reliable hosted checks, consider requiring **Validate monorepo** for `main` under separate owner approval. No branch protection change is part of this workflow.
+4. For Phase 2.11.4, verify full Chromium provisioning, sandboxed launch, test results, timing and summary on Ubuntu 24.04. Confirm successful runs omit browser artifacts. On an actual E2E failure, check that the job fails, Jest coverage survives and the summary reflects [available diagnostics](TESTING_STRATEGY.md#browser-ci).
+5. Only after reliable hosted checks, consider requiring **Validate monorepo** for `main` under separate owner approval. No branch protection change is part of this workflow.
 
 ## Backend API Foundation
 
@@ -207,7 +210,11 @@ Each worker owns two BullMQ connections, including the blocking connection. Both
 
 ## Frontend Application Foundation
 
-The React package is `@mediaforge/web` in `apps/web`. Use the filtered root tasks above for development, type checking and builds. Use the package's `lint` and `preview` scripts for frontend linting and production preview. The development server binds to `127.0.0.1:5173` and rejects a port conflict. Only [`VITE_API_BASE_URL`](../../apps/web/.env.example) is declared for application use. Keep all `VITE_*` values free of secrets. The default API CORS origin still uses `localhost`. Reconcile the origins when connecting the dashboard in Phase 2.11.
+The React package is `@mediaforge/web` in `apps/web`. Use the filtered root tasks above for development, type checking and builds. Use the package's `lint` and `preview` scripts for frontend linting and production preview. The development server binds to `127.0.0.1:5173` and rejects a port conflict. Only [`VITE_API_BASE_URL`](../../apps/web/.env.example) is declared for application use. Keep all `VITE_*` values free of secrets. Open `http://127.0.0.1:5173` after `corepack pnpm dev` with the [API prerequisites](#backend-api-foundation). The API at `http://127.0.0.1:3000` allows exactly that frontend origin by default. Replace any old exported `localhost` allowlist. Hosts, schemes and ports must match the actual browser origin.
+
+For another API port, run `PORT=3100 VITE_API_BASE_URL=http://127.0.0.1:3100 corepack pnpm dev`. Turbo passes the public URL to web development and includes it in the production build cache key. Vite embeds it at build time. Use a deployment prefix only if it fronts all three routes. For a different frontend port, start the API with `CORS_ORIGINS=http://127.0.0.1:5174 corepack pnpm dev --filter=@mediaforge/api` and run `corepack pnpm --filter @mediaforge/web exec vite --port 5174` after the shared build. For `corepack pnpm --filter @mediaforge/web preview` after a build, allow `http://127.0.0.1:4173` instead. A comma-separated allowlist can cover multiple explicit origins. Keep server settings and credentials out of web configuration.
+
+The [connection status](../../apps/web/src/components/layout/ConnectionStatus.tsx) reports API availability. Retry checks the service without clearing the current page. The composer keeps selections local and generation remains unavailable even when connected.
 
 The frontend uses Tailwind CSS and shadcn-style reusable components under `src/components/ui`. Feature UI belongs under `src/features`; layout belongs under `src/components/layout`; navigation data and demonstration fixtures must remain isolated and clearly identified as sample data. Local visual assets belong in `src/assets` with source and license documentation.
 

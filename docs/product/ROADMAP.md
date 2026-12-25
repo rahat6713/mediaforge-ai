@@ -1,6 +1,6 @@
 # Development Roadmap
 
-The owner approved Phase 0 and accepted Phase 1. Phase 2.10 is complete. Phase 2.11 is next and has not started. Manual accessibility checks remain open.
+The owner approved Phase 0 and accepted Phase 1. Phase 2.11 is implemented and locally verified. Phase 2.12 is next and has not started. Manual accessibility checks remain open.
 
 ## Incremental Releases
 
@@ -52,6 +52,8 @@ Phase 2 builds on Phase 1. Its goal is a reproducible local workspace with clear
 - **2.9 — Automated Testing Infrastructure.** Jest, Supertest and React Testing Library extend existing Node regressions across six workspaces. [Local verification and Jest coverage](../engineering/TESTING_STRATEGY.md#jest-coverage-baseline) include HTTP, logging, lifecycle, UI and shared package checks.
 - **2.10.1 — GitHub Actions CI implementation and local validation.** The [workflow](../../.github/workflows/ci.yml) checks installation, formatting, lint, types, builds, Node and Jest tests, security regressions and coverage files. Deployment remains deferred.
 - **2.10.2 — Owner-supervised GitHub Actions verification.** [Hosted runs and artifact inspection](../../development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) confirmed push execution on `main`, pnpm cache restoration and delivery of Jest reports matching the local baseline.
+- **2.11 — Frontend and Backend Integration with Playwright.** The dashboard checks API identity, liveness and readiness with shared schemas and bounded recovery. [Chromium checks](../engineering/TESTING_STRATEGY.md#playwright-browser-checks) exercise real cross-origin HTTP and separate intercepted failures. Activity remains sample data.
+- **2.11.4 — Playwright GitHub Actions integration.** The existing validation job now includes [headless Chromium and failure diagnostics](../engineering/TESTING_STRATEGY.md#browser-ci). [Hosted verification](../../development/progress/PENDING_TASKS.md#ci-follow-up) remains pending.
 
 ### Planned
 
@@ -59,8 +61,7 @@ Each step requires owner approval before implementation.
 
 | Phase | Scope |
 |---|---|
-| **2.11 — Frontend and Backend Integration with Playwright** | Connect the UI to the API, reconcile `localhost` and `127.0.0.1` development origins, handle availability and connectivity failures, and verify with Playwright. Keep sample activity distinct from real API results. |
-| **2.12 — Foundation Verification** | Verify the workspace, infrastructure, architecture consistency and security. Synchronize documentation, record limitations and obtain owner acceptance before Phase 3. |
+| **2.12 — Foundation Verification and Closure** | Verify the workspace, infrastructure, architecture consistency and security. Synchronize documentation, record limitations and obtain owner acceptance before Phase 3. |
 
 ## Phase 3 — Database Models and Authentication
 
