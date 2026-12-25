@@ -4,7 +4,7 @@
 
 MediaForge AI is a local-first multimedia creation and workflow orchestration platform in development. Its design combines deterministic media tools with optional local AI models and consent-based external providers.
 
-> **Project status** — Phase 2.11 is implemented and locally verified. Hosted verification of the new Playwright CI steps is pending. A standalone BullMQ worker doubles integers for a local queue demonstration. The Express API provides service identity, process liveness and PostgreSQL and Redis readiness with shared response contracts. The React dashboard checks API availability, plays local media and uses demonstration data. Application data models, user authentication, durable business jobs, uploads, generation and deployment are planned. Manual assistive-technology testing and the final contrast audit remain pending.
+> **Project status** — Phase 2.11 is technically complete. Local checks and [GitHub Actions on PR #1](development/progress/COMPLETED_TASKS.md#phase-2118--hosted-verification-and-closure) passed. The React dashboard checks Express API availability, plays local media and uses demonstration data. The API checks PostgreSQL and Redis readiness. Media generation remains disconnected.
 
 ## Vision
 
@@ -54,9 +54,9 @@ The list describes the target architecture. See [current state](development/prog
 
 ## Development Phases
 
-The owner approved the Phase 0 architecture and accepted the Phase 1 Copilot development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared tooling, Express API, React dashboard, shared contracts and configuration, local infrastructure, dependency checks and an independent queue worker. Phase 2.9 added automated testing. **Phase 2.10** added [GitHub Actions CI](.github/workflows/ci.yml). [Owner-supervised runs](development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) verified push execution, cache restoration and coverage delivery. [Phase 2.11](development/progress/COMPLETED_TASKS.md#completed-tasks--phase-211) connected the dashboard to Express and verified browser flows with Playwright. [Phase 2.12 — Foundation Verification and Closure](docs/product/ROADMAP.md) is next and has not started.
+The owner approved the Phase 0 architecture and accepted the Phase 1 development foundation. Phase 2 has delivered the pnpm/Turborepo workspace, shared contracts and tooling, Express API, React dashboard, local infrastructure, a BullMQ demonstration worker and automated testing. [Phase 2.11](development/progress/COMPLETED_TASKS.md#completed-tasks--phase-211) connected the dashboard to Express and verified browser flows with Playwright. [Phase 2.12 — Engineering Foundation Verification and Closure](docs/product/ROADMAP.md#planned) is next and has not started.
 
-CI is configured for pushes to `main`, pull requests targeting `main` and manual dispatch. One Ubuntu job checks the frozen install, formatting, lint, types, builds, Node and Jest tests, security regressions and [Jest coverage reports](docs/engineering/TESTING_STRATEGY.md#ci-coverage-artifact). After Ubuntu validation succeeds, a Windows job runs [headless Playwright checks](docs/engineering/TESTING_STRATEGY.md#browser-ci). See [local reproduction and hosted verification](docs/engineering/DEVELOPMENT_GUIDELINES.md#continuous-integration).
+[GitHub Actions CI](.github/workflows/ci.yml) runs on pushes to `main`, pull requests targeting `main` and manual dispatch. Ubuntu checks the frozen install, formatting, lint, types, builds, Node and Jest tests, security regressions and [Jest coverage reports](docs/engineering/TESTING_STRATEGY.md#ci-coverage-artifact). After Ubuntu validation succeeds, Windows runs [headless Playwright checks](docs/engineering/TESTING_STRATEGY.md#browser-ci). See [local reproduction and hosted verification](docs/engineering/DEVELOPMENT_GUIDELINES.md#continuous-integration).
 
 ## Development Tooling
 

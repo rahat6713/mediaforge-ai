@@ -1,6 +1,6 @@
 # Development Roadmap
 
-The owner approved Phase 0 and accepted Phase 1. Phase 2.11 is implemented and locally verified. Phase 2.12 is next and has not started. Manual accessibility checks remain open.
+The owner approved Phase 0 and accepted Phase 1. Phase 2.11 is technically complete after successful local and hosted verification. Phase 2.12 is next and has not started. Manual accessibility checks remain open.
 
 ## Incremental Releases
 
@@ -53,7 +53,7 @@ Phase 2 builds on Phase 1. Its goal is a reproducible local workspace with clear
 - **2.10.1 — GitHub Actions CI implementation and local validation.** The [workflow](../../.github/workflows/ci.yml) checks installation, formatting, lint, types, builds, Node and Jest tests, security regressions and coverage files. Deployment remains deferred.
 - **2.10.2 — Owner-supervised GitHub Actions verification.** [Hosted runs and artifact inspection](../../development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) confirmed push execution on `main`, pnpm cache restoration and delivery of Jest reports matching the local baseline.
 - **2.11 — Frontend and Backend Integration with Playwright.** The dashboard checks API identity, liveness and readiness with shared schemas and bounded recovery. [Chromium checks](../engineering/TESTING_STRATEGY.md#playwright-browser-checks) exercise real cross-origin HTTP and separate intercepted failures. Activity remains sample data.
-- **2.11.4 — Playwright GitHub Actions integration.** The existing validation job now includes [headless Chromium and failure diagnostics](../engineering/TESTING_STRATEGY.md#browser-ci). [Hosted verification](../../development/progress/PENDING_TASKS.md#ci-follow-up) remains pending.
+- **2.11.4–2.11.8 — Playwright GitHub Actions integration and verification.** [CI #7](../../development/progress/COMPLETED_TASKS.md#phase-2118--hosted-verification-and-closure) passed Ubuntu validation and all seven scenarios in the [dependent Windows Chromium job](../engineering/TESTING_STRATEGY.md#browser-ci).
 
 ### Planned
 
@@ -61,9 +61,9 @@ Each step requires owner approval before implementation.
 
 | Phase | Scope |
 |---|---|
-| **2.12 — Foundation Verification and Closure** | Verify the workspace, infrastructure, architecture consistency and security. Synchronize documentation, record limitations and obtain owner acceptance before Phase 3. |
+| **2.12 — Engineering Foundation Verification and Closure** | Verify the workspace, infrastructure, architecture consistency and security. Synchronize documentation, record limitations and obtain owner acceptance before Phase 3. |
 
-## Phase 3 — Database Models and Authentication
+## Phase 3 — Database, Prisma and Authentication
 
 Objective: implement data foundation and user isolation. Dependencies: Phase 2. Scope: PostgreSQL, Prisma, migrations, registration/login/sessions/RBAC. Deliverables: tested API and database. Acceptance: cross-user access tests pass. Testing: unit/integration/security tests. Status: not started. Exclusions: external provider integration.
 

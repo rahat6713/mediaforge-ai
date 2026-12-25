@@ -2,9 +2,9 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.11 remains open. Local tests passed. [CI #6](COMPLETED_TASKS.md#ci-6-sandbox-evidence) confirmed the Ubuntu sandbox helper was unsuitable. [Phase 2.11.7 hosted Windows verification](PENDING_TASKS.md#ci-follow-up) and owner review are pending. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.11 is technically complete. Local and [hosted verification](COMPLETED_TASKS.md#phase-2118--hosted-verification-and-closure) succeeded. The owner controls the pending PR #1 merge and subsequent `main` synchronization. The dashboard still uses demonstration data and media generation remains disconnected. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
-- **Next product milestone** — Phase 2.12 — Foundation Verification and Closure is planned and has not started. It requires separate approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
+- **Next product milestone** — Phase 2.12 — Engineering Foundation Verification and Closure has not started and requires separate approval. [Phase 3 — Database, Prisma and Authentication](../../docs/product/ROADMAP.md#phase-3--database-prisma-and-authentication) remains planned and has not started.
 
 ## Completed
 
@@ -37,7 +37,7 @@ Approval of the Phase 0 architectural baseline accepts the documented architectu
 
 ## Validation
 
-- [Phase 2.11](COMPLETED_TASKS.md#completed-tasks--phase-211) passed 208 local tests including seven Chromium cases. [Jest coverage](../../docs/engineering/TESTING_STRATEGY.md#phase-211-coverage-comparison) spans 55 sources. The [owner verified](COMPLETED_TASKS.md#owner-supervised-phase-211-verification) live infrastructure, dashboard recovery from Redis and Express outages and headed Playwright. [Phase 2.11.4](COMPLETED_TASKS.md#phase-2114--playwright-github-actions-integration) passed local headless and workflow checks.
+- [Phase 2.11](COMPLETED_TASKS.md#completed-tasks--phase-211) passed 208 local tests including seven Chromium cases. [Jest coverage](../../docs/engineering/TESTING_STRATEGY.md#phase-211-coverage-comparison) spans 55 sources. The [owner verified](COMPLETED_TASKS.md#owner-supervised-phase-211-verification) live infrastructure, dashboard recovery from Redis and Express outages and headed Playwright. On PR #1, CI #7 passed Ubuntu validation and all seven Chromium scenarios on Windows.
 
 - [Phase 2.10.2](COMPLETED_TASKS.md#completed-tasks--phase-2102) verified a successful push run, a second successful job with pnpm cache restoration and delivery of the Jest artifact. All 24 remote coverage metrics matched the local baseline. [CI follow-up](PENDING_TASKS.md#ci-follow-up) remains non-blocking.
 

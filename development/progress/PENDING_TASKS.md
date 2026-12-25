@@ -22,19 +22,18 @@ Phase 2.12 and later product milestones have not started. Phase 0 approval accep
 
 ## CI follow-up
 
-**Phase 2.11.7** — Confirm access and usage allowance for `windows-latest`. Verify the [dependent browser job](../../docs/engineering/TESTING_STRATEGY.md#browser-ci), frozen install, sandboxed Chromium launch, all seven scenarios, timing, summaries and Jest coverage. Confirm no browser artifact on success and check Windows diagnostic delivery on a genuine failure. Phase 2.11 remains open.
+[CI #7](COMPLETED_TASKS.md#phase-2118--hosted-verification-and-closure) completed Phase 2.11 technical verification. These follow-ups are non-blocking.
 
-[Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. Its remaining follow-ups are non-blocking.
-
-- Confirm `workflow_dispatch` from [GitHub run metadata](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github) when available. The second successful job has no confirmed event type.
+- The owner controls the pending [PR #1](https://github.com/rahat6713/mediaforge-ai/pull/1) merge and subsequent `main` synchronization. Verify the post-merge `push` run when available.
+- [CI #2](COMPLETED_TASKS.md#completed-tasks--phase-2102) verified manual dispatch for the earlier workflow. Confirm `workflow_dispatch` for the two-job workflow on a future [manual run](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github).
+- Verify [Windows failure artifact delivery](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) on a genuine browser failure. Monitor the additional Windows runner time and resource consumption.
 - Consider branch protection after verifying reliable pull request checks and obtaining owner approval.
 - Consider optional per-workspace regression thresholds once the [Jest baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) is stable across comparable runs.
 
 ## Next planned product work
 
-- Owner review of the [locally verified Phase 2.11 changes](COMPLETED_TASKS.md#completed-tasks--phase-211) remains pending.
-- Measure the impact of Vite's 555.92 kB minified entry chunk warning before deciding on bundle changes.
-- **2.12** — [Foundation Verification and Closure](../../docs/product/ROADMAP.md) is next, subject to separate approval. Obtain owner acceptance before **Phase 3 — Database Models and Authentication**.
+- **Phase 2.12 — [Engineering Foundation Verification and Closure](../../docs/product/ROADMAP.md#planned)** is next and has not started. It requires separate approval. Investigate Vite's 555.92 kB minified entry chunk warning during this phase.
+- **Phase 3 — Database, Prisma and Authentication** is planned and has not started. Obtain owner acceptance of Phase 2.12 first.
 
 Phase 2.4.5 browser and local playback checks are complete. Manual assistive-technology testing and the final contrast audit remain pending. Full WCAG conformance has not been established.
 
