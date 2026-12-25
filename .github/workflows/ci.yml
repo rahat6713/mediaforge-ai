@@ -130,7 +130,56 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Summarize regression and coverage steps
+      - name: Provision full Chromium and runner dependencies
+        id: chromium
+        timeout-minutes: 10
+        # The chromium channel uses the full browser even when headless.
+        run: corepack pnpm exec playwright install --with-deps --no-shell chromium
+
+      - name: Run Playwright Chromium tests
+        id: e2e
+        timeout-minutes: 5
+        run: corepack pnpm test:e2e
+
+      - name: Collect Playwright failure diagnostics
+        id: diagnostics
+        if: ${{ !cancelled() && steps.e2e.outcome == 'failure' }}
+        run: |
+          output=$(mktemp -d "$RUNNER_TEMP/playwright.XXXXXXXX")
+          # Copy only known report files. Never follow links in pull request output.
+          if [[ -d playwright-report && ! -L playwright-report ]]; then
+            find playwright-report -regextype posix-extended -maxdepth 3 -type f -links 1 -size +0c \
+              \( -path playwright-report/index.html \
+              -o -regex 'playwright-report/data/[0-9a-f]{40}\.(png|zip|md)' \
+              -o -regex 'playwright-report/trace/(assets/)?[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(html|js|css|svg|ttf|webmanifest)' \) \
+              -exec cp --parents -t "$output" {} +
+          fi
+
+          # The HTML reporter normally includes the attachments. Fall back to raw
+          # failure files if the report did not finish.
+          if [[ -d test-results && ! -L test-results ]] &&
+             [[ ! -s "$output/playwright-report/index.html" || ! -d "$output/playwright-report/data" ]]; then
+            find test-results -regextype posix-extended -maxdepth 2 -type f -links 1 -size +0c \
+              -regex 'test-results/[a-zA-Z0-9_-][a-zA-Z0-9._-]*-chromium/(trace\.zip|test-failed-[0-9]+\.png|error-context\.md)' \
+              -exec cp --parents -t "$output" {} +
+          fi
+          if [[ -s "$output/playwright-report/index.html" || -d "$output/playwright-report/data" || -d "$output/test-results" ]]; then
+            echo "path=$output" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No Playwright failure diagnostics were available."
+          fi
+
+      - name: Upload Playwright failure diagnostics
+        id: browser_upload
+        if: ${{ !cancelled() && steps.e2e.outcome == 'failure' && steps.diagnostics.outputs.path != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.diagnostics.outputs.path }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Summarize regressions, coverage and browser checks
         if: ${{ !cancelled() }}
         run: |
           {
@@ -138,7 +187,24 @@ jobs:
             echo "- Node and Jest tests — ${{ steps.tests.outcome }}"
             echo "- Security regressions — ${{ steps.security.outcome }}"
             echo "- Coverage completeness — ${{ steps.reports.outcome }}"
-            echo "- Artifact upload — ${{ steps.upload.outcome }}"
+            echo "- Jest artifact upload — ${{ steps.upload.outcome }}"
             echo
             echo "Coverage is per workspace and includes Jest only. Failed runs may have partial reports."
+            echo
+            echo "### Playwright (chromium)"
+            echo "- Browser provisioning — ${{ steps.chromium.outcome }}"
+            echo "- Headless E2E — ${{ steps.e2e.outcome }}"
+            if [[ "${{ steps.chromium.outcome }}" == skipped ]]; then
+              echo "- Earlier validation prevented browser provisioning and execution."
+            elif [[ "${{ steps.chromium.outcome }}" == failure ]]; then
+              echo "- Browser provisioning failed before test execution."
+            elif [[ "${{ steps.e2e.outcome }}" == failure ]]; then
+              echo "- Diagnostic collection — ${{ steps.diagnostics.outcome }}"
+              echo "- Diagnostic upload — ${{ steps.browser_upload.outcome }}"
+              if [[ "${{ steps.browser_upload.outcome }}" == success ]]; then
+                echo "- Available for seven days — playwright-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}"
+              else
+                echo "- No diagnostic artifact confirmed."
+              fi
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
