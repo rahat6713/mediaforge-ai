@@ -130,110 +130,122 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Provision full Chromium and runner dependencies
+      - name: Summarize regressions and coverage
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### Regression and coverage results"
+            echo "- Node and Jest tests — ${{ steps.tests.outcome }}"
+            echo "- Security regressions — ${{ steps.security.outcome }}"
+            echo "- Coverage completeness — ${{ steps.reports.outcome }}"
+            echo "- Jest artifact upload — ${{ steps.upload.outcome }}"
+            echo
+            echo "Coverage is per workspace and includes Jest only. Failed runs may have partial reports."
+            if [[ "${{ job.status }}" == failure ]]; then
+              echo "Playwright requires successful Ubuntu validation and will be skipped."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  browser:
+    name: Playwright Chromium
+    needs: validate
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable pinned pnpm through Corepack
+        run: |
+          corepack enable pnpm
+          node --version
+          corepack pnpm --version
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pnpm-store
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', 'package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml') }}
+
+      - name: Install locked dependencies
+        id: install
+        run: corepack pnpm install --frozen-lockfile --store-dir "$RUNNER_TEMP/pnpm-store"
+
+      - name: Provision full Chromium
         id: chromium
         timeout-minutes: 10
-        # The chromium channel uses the full browser even when headless.
-        run: corepack pnpm exec playwright install --with-deps --no-shell chromium
-
-      - name: Check runner Chrome sandbox helper permissions
-        id: sandbox
         run: |
-          # Inspect fixed paths without running the system browsers or helper.
-          echo "Runner uid=$EUID gid=$(/usr/bin/id -g)"
-          /usr/bin/grep -E '^(ID|VERSION_ID)="?[a-z0-9._-]+"?$' /etc/os-release || echo "OS version unavailable"
-          for key in kernel/apparmor_restrict_unprivileged_userns kernel/unprivileged_userns_clone user/max_user_namespaces; do
-            if [[ -r "/proc/sys/$key" ]] && read -r value < "/proc/sys/$key" && [[ "$value" =~ ^[0-9]+$ ]]; then
-              echo "$key=$value"
-            else
-              echo "$key unavailable"
-            fi
-          done
-          for browser in /opt/google/chrome/chrome /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do
-            if [[ -f "$browser" && -x "$browser" ]]; then
-              echo "$browser executable"
-            else
-              echo "$browser unavailable"
-            fi
-          done
-
-          # Report all rejected conditions before failing. Never export an untrusted path.
-          invalid=0
-          reject() {
-            echo "::error::$1"
-            invalid=1
-          }
-          helper=/opt/google/chrome/chrome-sandbox
-          for path in / /opt /opt/google /opt/google/chrome "$helper"; do
-            if ! metadata=$(/usr/bin/stat -c '%u:%g:%a' "$path"); then
-              reject "$path missing or inaccessible"
-              continue
-            fi
-            IFS=: read -r owner group mode <<< "$metadata"
-            link=no
-            writable=no
-            [[ ! -L "$path" ]] || link=yes
-            [[ ! -w "$path" ]] || writable=yes
-            echo "$path uid=$owner gid=$group mode=$mode symlink=$link writable=$writable"
-            [[ "$link" == no ]] || reject "$path is a symbolic link"
-            [[ "$writable" == no ]] || reject "$path is writable by the runner"
-            [[ "$owner" == 0 ]] || reject "$path is not owned by root"
-            if [[ "$path" == "$helper" ]]; then
-              [[ -f "$path" ]] || reject "$path is not a regular file"
-              [[ -x "$path" ]] || reject "$path is not executable"
-              [[ "$group" == 0 ]] || reject "$path requires group 0"
-              [[ "$mode" == 4755 ]] || reject "$path requires mode 4755"
-            else
-              [[ -d "$path" ]] || reject "$path is not a directory"
-            fi
-          done
-          if options=$(/usr/bin/findmnt -n -o VFS-OPTIONS --target "$helper") && [[ -n "$options" ]]; then
-            nosuid=no
-            noexec=no
-            [[ ",$options," != *,nosuid,* ]] || nosuid=yes
-            [[ ",$options," != *,noexec,* ]] || noexec=yes
-            echo "Helper mount nosuid=$nosuid noexec=$noexec"
-            [[ "$nosuid" == no ]] || reject "Chrome sandbox helper mount has nosuid"
-          else
-            reject "Chrome sandbox helper mount flags unavailable"
-          fi
-          if (( invalid )); then exit 1; fi
-          echo "helper=$helper" >> "$GITHUB_OUTPUT"
+          corepack pnpm exec playwright --version
+          corepack pnpm exec playwright install --no-shell chromium
 
       - name: Run Playwright Chromium tests
         id: e2e
         timeout-minutes: 5
-        env:
-          CHROME_DEVEL_SANDBOX: ${{ steps.sandbox.outputs.helper }}
         run: corepack pnpm test:e2e
 
       - name: Collect Playwright failure diagnostics
         id: diagnostics
         if: ${{ !cancelled() && steps.e2e.outcome == 'failure' }}
         run: |
-          output=$(mktemp -d "$RUNNER_TEMP/playwright.XXXXXXXX")
-          # Copy only known report files. Never follow links in pull request output.
-          if [[ -d playwright-report && ! -L playwright-report ]]; then
-            find playwright-report -regextype posix-extended -maxdepth 3 -type f -links 1 -size +0c \
-              \( -path playwright-report/index.html \
-              -o -regex 'playwright-report/data/[0-9a-f]{40}\.(png|zip|md)' \
-              -o -regex 'playwright-report/trace/(assets/)?[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(html|js|css|svg|ttf|webmanifest)' \) \
-              -exec cp --parents -t "$output" {} +
-          fi
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const output = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP, 'playwright-'));
 
-          # The HTML reporter normally includes the attachments. Fall back to raw
-          # failure files if the report did not finish.
-          if [[ -d test-results && ! -L test-results ]] &&
-             [[ ! -s "$output/playwright-report/index.html" || ! -d "$output/playwright-report/data" ]]; then
-            find test-results -regextype posix-extended -maxdepth 2 -type f -links 1 -size +0c \
-              -regex 'test-results/[a-zA-Z0-9_-][a-zA-Z0-9._-]*-chromium/(trace\.zip|test-failed-[0-9]+\.png|error-context\.md)' \
-              -exec cp --parents -t "$output" {} +
-          fi
-          if [[ -s "$output/playwright-report/index.html" || -d "$output/playwright-report/data" || -d "$output/test-results" ]]; then
-            echo "path=$output" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::No Playwright failure diagnostics were available."
-          fi
+          // Keep native runner paths for the upload action. Never follow links in PR output.
+          function directory(dir) {
+            return fs.lstatSync(dir, { throwIfNoEntry: false })?.isDirectory();
+          }
+
+          function collect(dir, pattern) {
+            if (!directory(dir)) return;
+            for (const name of fs.readdirSync(dir)) {
+              if (!pattern.test(name)) continue;
+              const source = path.join(dir, name);
+              const file = fs.lstatSync(source);
+              if (!file.isFile() || file.nlink !== 1 || !file.size) continue;
+              fs.mkdirSync(path.join(output, dir), { recursive: true });
+              fs.copyFileSync(source, path.join(output, source));
+            }
+          }
+
+          if (directory('playwright-report')) {
+            collect('playwright-report', /^index\.html$/);
+            collect('playwright-report/data', /^[0-9a-f]{40}\.(png|zip|md)$/);
+            if (directory('playwright-report/trace')) {
+              const assets = /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(html|js|css|svg|ttf|webmanifest)$/;
+              collect('playwright-report/trace', assets);
+              collect('playwright-report/trace/assets', assets);
+            }
+          }
+          const index = fs.existsSync(path.join(output, 'playwright-report/index.html'));
+          const data = fs.existsSync(path.join(output, 'playwright-report/data'));
+          if ((!index || !data) && directory('test-results')) {
+            for (const name of fs.readdirSync('test-results')) {
+              if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*-chromium$/.test(name)) continue;
+              collect(path.join('test-results', name), /^(trace\.zip|test-failed-[0-9]+\.png|error-context\.md)$/);
+            }
+          }
+          if (index || data || fs.existsSync(path.join(output, 'test-results'))) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'path=' + output + '\n');
+          } else {
+            console.log('::warning::No Playwright failure diagnostics were available.');
+          }
+          NODE
 
       - name: Upload Playwright failure diagnostics
         id: browser_upload
@@ -245,28 +257,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Summarize regressions, coverage and browser checks
+      - name: Summarize browser checks
         if: ${{ !cancelled() }}
         run: |
           {
-            echo "### Regression and coverage results"
-            echo "- Node and Jest tests — ${{ steps.tests.outcome }}"
-            echo "- Security regressions — ${{ steps.security.outcome }}"
-            echo "- Coverage completeness — ${{ steps.reports.outcome }}"
-            echo "- Jest artifact upload — ${{ steps.upload.outcome }}"
-            echo
-            echo "Coverage is per workspace and includes Jest only. Failed runs may have partial reports."
-            echo
-            echo "### Playwright (chromium)"
+            echo "### Playwright (chromium on ${{ runner.os }} ${{ runner.arch }})"
+            echo "- Locked dependencies — ${{ steps.install.outcome }}"
             echo "- Browser provisioning — ${{ steps.chromium.outcome }}"
-            echo "- Sandbox helper permissions — ${{ steps.sandbox.outcome }}"
             echo "- Headless E2E — ${{ steps.e2e.outcome }}"
             if [[ "${{ steps.chromium.outcome }}" == skipped ]]; then
-              echo "- Earlier validation prevented browser provisioning and execution."
+              echo "- Runner setup failed before browser provisioning."
             elif [[ "${{ steps.chromium.outcome }}" == failure ]]; then
               echo "- Browser provisioning failed before test execution."
-            elif [[ "${{ steps.sandbox.outcome }}" == failure ]]; then
-              echo "- Sandbox helper permission check failed before test execution."
             elif [[ "${{ steps.e2e.outcome }}" == failure ]]; then
               echo "- Diagnostic collection — ${{ steps.diagnostics.outcome }}"
               echo "- Diagnostic upload — ${{ steps.browser_upload.outcome }}"

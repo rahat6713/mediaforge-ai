@@ -226,13 +226,19 @@ Diagnostic collection, upload of `playwright-diagnostics-51693485862-1` and work
 
 ### Phase 2.11.5 local sandbox checks
 
-On Ubuntu 22.04, Codex observed managed Chromium 159.0.8154.6 read `CHROME_DEVEL_SANDBOX` at runtime. The system helper matched the bundled helper byte for byte. The [CI permission check](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) accepted the system helper and rejected ten unsafe or missing configurations. With the setting supplied, all seven headless tests passed on one worker in 24.5 seconds. Separate launches with and without the setting reported the namespace sandbox, PID and network namespaces and Seccomp-BPF. The setuid fallback remains unverified.
+On Ubuntu 22.04, Codex observed managed Chromium 159.0.8154.6 read `CHROME_DEVEL_SANDBOX` at runtime. The system helper matched the bundled helper byte for byte. The former CI permission check accepted the system helper and rejected ten unsafe or missing configurations. With the setting supplied, all seven headless tests passed on one worker in 24.5 seconds. Separate launches with and without the setting reported the namespace sandbox, PID and network namespaces and Seccomp-BPF. The setuid fallback remains unverified.
 
 ### CI #5 pull request synchronization
 
 The owner confirmed that updating PR #1 with `46b07a7` automatically triggered [run 51758790746, job 160008829889](https://github.com/rahat6713/mediaforge-ai/actions/runs/51758790746/job/160008829889). Formatting, lint, type checks, builds, Node/Jest, security regressions, coverage verification and Jest upload passed. Chromium and runner dependency provisioning succeeded in 34 seconds.
 
-Helper validation rejected `/opt` and exited 1. The combined error did not identify the failed condition. **No browser tests ran.** Playwright diagnostic collection and upload were skipped. The job summary succeeded. [Phase 2.11.6](PENDING_TASKS.md#ci-follow-up) adds read-only diagnostics to identify the blocker.
+Helper validation rejected `/opt` and exited 1. The combined error did not identify the failed condition. **No browser tests ran.** Playwright diagnostic collection and upload were skipped. The job summary succeeded. Phase 2.11.6 added read-only diagnostics to identify the blocker.
+
+### CI #6 sandbox evidence
+
+The owner reported that [run 51759919574, job 160012472758](https://github.com/rahat6713/mediaforge-ai/actions/runs/51759919574/job/160012472758) provisioned Chromium in 15 seconds on Ubuntu 24.04. AppArmor restricted unprivileged user namespaces. The runner (UID/GID 1001) could write to `/opt`, `/opt/google`, `/opt/google/chrome` and `chrome-sandbox`. All four were root-owned with mode `0777`. The helper lacked setuid even though the mount allowed it. Preparation failed and both browser execution and failure collection were skipped.
+
+Phase 2.11.7 retired the helper and moved [browser CI](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) to a dependent Windows job. Codex discovered seven tests across two files and passed all seven on one worker in 12.6 seconds locally on Linux. [Hosted Windows verification](PENDING_TASKS.md#ci-follow-up) remains pending.
 
 # Development tooling — C2 implementation
 

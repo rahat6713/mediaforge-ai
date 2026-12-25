@@ -60,11 +60,9 @@ Inspect the ignored HTML report in `playwright-report/`. Screenshots and traces 
 
 #### Browser CI
 
-After successful validation and [Jest coverage upload](#ci-coverage-artifact), **Validate monorepo** runs `corepack pnpm exec playwright install --with-deps --no-shell chromium` on the disposable Ubuntu runner. Only CI provisions OS dependencies this way. The job uses the locked Playwright CLI without a browser cache. It allows up to ten minutes for provisioning and five for `corepack pnpm test:e2e` within the existing 20-minute job limit.
+After **Validate monorepo** succeeds on Ubuntu, including [Jest coverage upload](#ci-coverage-artifact), the mandatory **Playwright Chromium** job uses `windows-latest`. It installs the frozen workspace dependencies and runs `corepack pnpm exec playwright install --no-shell chromium` with the locked CLI. This avoids the [unusable Ubuntu helper](../../development/progress/COMPLETED_TASKS.md#ci-6-sandbox-evidence) and keeps the managed browser channel. [Hosted Windows verification](../../development/progress/PENDING_TASKS.md#ci-follow-up) remains pending.
 
-CI checks `/opt/google/chrome/chrome-sandbox` before passing it to E2E via `CHROME_DEVEL_SANDBOX`. The helper must be owned by root (mode `4755`) on a mount allowing setuid. Its path must be root-owned, free of symlinks and protected from runner writes. The [hosted fallback](../../development/progress/PENDING_TASKS.md#ci-follow-up) remains unverified.
-
-The permission step logs the OS version, numeric identity, selected namespace controls, browser availability, path metadata and relevant mount flags. It reports each rejected condition and fails before exporting the helper path if any check fails. These read-only checks do not launch system browsers or change host security settings.
+The Windows job uses Git Bash for workflow commands and Node for native artifact paths. Quoted Turbo filters preserve the caret in Windows package scripts. The 20-minute job limit includes up to ten minutes for provisioning and five for `corepack pnpm test:e2e`, including the shared prerequisite builds.
 
 The same single worker runs sandboxed Chromium headlessly. Playwright rejects focused tests and fails on empty discovery. Provisioning errors and test failures fail the job. There are no retries. Screenshots on failure and `retain-on-failure` traces cover the first attempt without recording video. The summary reports step outcomes and diagnostic availability. Jest coverage uploaded earlier remains available after browser failures.
 

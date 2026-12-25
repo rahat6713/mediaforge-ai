@@ -115,9 +115,9 @@ Use `corepack pnpm test:coverage` to inspect Jest coverage locally. For a fresh 
 
 ## Continuous integration
 
-[CI](../../.github/workflows/ci.yml) is configured to run **Validate monorepo** on a standard `ubuntu-24.04` runner for pushes to `main`, pull requests targeting `main` and manual dispatch. The job times out after 20 minutes. A newer run cancels an older run for the same workflow, event and ref. Each pull request has its own ref. Ordinary feature pushes have no separate push run.
+[CI](../../.github/workflows/ci.yml) is configured to run **Validate monorepo** on a standard `ubuntu-24.04` runner for pushes to `main`, pull requests targeting `main` and manual dispatch. The dependent **Playwright Chromium** job targets `windows-latest`. Each job has a 20-minute limit. A newer run cancels an older run for the same workflow, event and ref. Each pull request has its own ref. Ordinary feature pushes have no separate push run.
 
-The runner selects Node from `.nvmrc`, enables the Corepack pnpm shim for Turbo and checks the root `packageManager` pin. Only the pnpm store under the runner's temporary directory is cached across runs. The key includes OS, architecture and a hash of the Node pin, root manifest, workspace settings and lockfile. A miss still runs the same frozen install. Turbo uses only the job's local cache and runs tests afresh. See [CI security](../../SECURITY.md#continuous-integration).
+Each runner selects Node from `.nvmrc`, enables the Corepack pnpm shim for Turbo and checks the root `packageManager` pin. Only the pnpm store under the runner's temporary directory is cached across runs. The key includes OS, architecture and a hash of the Node pin, root manifest, workspace settings and lockfile. A miss still runs the same frozen install. Turbo uses only the job's local cache and runs tests afresh. See [CI security](../../SECURITY.md#continuous-integration).
 
 ### Reproduce a run locally
 
@@ -137,7 +137,7 @@ corepack pnpm security:test
 
 Type checking builds shared dependencies. Turbo reuses them during the production build. Use `--only` **after a successful build** to keep `test:ci` from forcing those builds a second time. For a standalone run use `corepack pnpm test:ci` so Turbo builds prerequisites. Both forms force fresh test execution with two concurrent tasks and in-band Jest.
 
-CI verifies and uploads Jest coverage before it provisions Chromium and runs `corepack pnpm test:e2e`. To reproduce this last check, follow [local browser setup](TESTING_STRATEGY.md#playwright-browser-checks) and run the same test command. The shared build prerequisites can use Turbo's local cache. Keep [hosted OS provisioning](TESTING_STRATEGY.md#browser-ci) confined to the disposable runner.
+CI verifies and uploads Jest coverage before it provisions Chromium and runs `corepack pnpm test:e2e`. To reproduce this last check, follow [local browser setup](TESTING_STRATEGY.md#playwright-browser-checks) and run the same test command. The [Windows job](TESTING_STRATEGY.md#browser-ci) builds its own shared prerequisites and uses a separate pnpm cache key.
 
 Investigate the first failed step. Compare runtime pins and manifests with the lockfile for install failures. pnpm skipped the esbuild and msgpackr-extract build scripts in local Linux verification. Check the platform binary and optional dependencies if esbuild fails. Keep the existing lifecycle policy. For test failures, inspect the affected workspace logs and [coverage files](TESTING_STRATEGY.md#ci-coverage-artifact). The security suite runs separately even after a workspace test failure. It uses Node to run tracked scripts and checks the hook registration and digests without activating editor hooks.
 
@@ -148,8 +148,8 @@ Investigate the first failed step. Compare runtime pins and manifests with the l
 1. The [first hosted pull request run](../../development/progress/COMPLETED_TASKS.md#first-hosted-pull-request-run) confirmed the `pull_request` trigger. Verify the intended commit on subsequent runs and check the corresponding `push` event on `main` after merge.
 2. For a manual run, open **Actions → CI → Run workflow**, select `main` and choose **Run workflow**. Confirm the event is `workflow_dispatch`. Check **Validate monorepo** for Ubuntu, runtime versions, cache hit or miss, frozen installation, all validation steps and fresh Node and Jest tasks. Check cache reuse on a later eligible run with unchanged inputs.
 3. Check the job summary and download the seven-day Jest artifact. Verify all six workspace paths and reports against the [artifact checklist](TESTING_STRATEGY.md#ci-coverage-artifact). Record the run URL, commit, event, job result and artifact inspection. Keep unobserved events or failures open.
-4. Inspect the [sandbox helper check](TESTING_STRATEGY.md#browser-ci) on Ubuntu 24.04. Record any rejected conditions separately from browser failures. Verify sandboxed Chromium launch, test results, timing and summary when preparation passes. Confirm successful runs omit browser artifacts.
-5. Only after reliable hosted checks, consider requiring **Validate monorepo** for `main` under separate owner approval. No branch protection change is part of this workflow.
+4. Verify runner access, usage and timing for the additional [Windows job](TESTING_STRATEGY.md#browser-ci). Check sandboxed launch, test results and both summaries. Confirm successful runs omit browser artifacts.
+5. Only after reliable hosted checks, consider requiring both **Validate monorepo** and **Playwright Chromium** for `main` under separate owner approval. No branch protection change is part of this workflow.
 
 ## Backend API Foundation
 

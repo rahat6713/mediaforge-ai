@@ -22,7 +22,7 @@ Phase 2.12 and later product milestones have not started. Phase 0 approval accep
 
 ## CI follow-up
 
-**Phase 2.11.6** — Review the [runner diagnostics](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) on Ubuntu 24.04 to identify which trust check rejected `/opt` in [CI #5](COMPLETED_TASKS.md#ci-5-pull-request-synchronization). Establish a trusted sandbox configuration and verify all seven scenarios, timing, summary, Jest coverage and absence of browser diagnostics on success. Phase 2.11 remains open.
+**Phase 2.11.7** — Confirm access and usage allowance for `windows-latest`. Verify the [dependent browser job](../../docs/engineering/TESTING_STRATEGY.md#browser-ci), frozen install, sandboxed Chromium launch, all seven scenarios, timing, summaries and Jest coverage. Confirm no browser artifact on success and check Windows diagnostic delivery on a genuine failure. Phase 2.11 remains open.
 
 [Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. Its remaining follow-ups are non-blocking.
 
