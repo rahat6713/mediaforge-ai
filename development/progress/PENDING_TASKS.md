@@ -22,7 +22,7 @@ Phase 2.12 and later product milestones have not started. Phase 0 approval accep
 
 ## CI follow-up
 
-**Phase 2.11.5** — The [first pull request run](COMPLETED_TASKS.md#first-hosted-pull-request-run) verified the trigger and failure reporting. On the updated Ubuntu 24.04 job, verify the [system sandbox helper](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) check, sandboxed managed Chromium launch, all seven scenarios, timing, summary, updated Jest coverage and absence of browser diagnostics on success. Phase 2.11 remains open.
+**Phase 2.11.6** — Review the [runner diagnostics](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) on Ubuntu 24.04 to identify which trust check rejected `/opt` in [CI #5](COMPLETED_TASKS.md#ci-5-pull-request-synchronization). Establish a trusted sandbox configuration and verify all seven scenarios, timing, summary, Jest coverage and absence of browser diagnostics on success. Phase 2.11 remains open.
 
 [Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. Its remaining follow-ups are non-blocking.
 

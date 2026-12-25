@@ -139,25 +139,65 @@ jobs:
       - name: Check runner Chrome sandbox helper permissions
         id: sandbox
         run: |
-          # Chromium can use the system helper when AppArmor restricts user namespaces.
-          # Never grant setuid or an AppArmor exception to a runner-writable binary.
-          helper=/opt/google/chrome/chrome-sandbox
-          for dir in / /opt /opt/google /opt/google/chrome; do
-            if [[ ! -d "$dir" || -L "$dir" || -w "$dir" || $(/usr/bin/stat -c %u "$dir") != 0 ]]; then
-              echo "::error::Unsafe or missing Chrome sandbox directory: $dir"
-              exit 1
+          # Inspect fixed paths without running the system browsers or helper.
+          echo "Runner uid=$EUID gid=$(/usr/bin/id -g)"
+          /usr/bin/grep -E '^(ID|VERSION_ID)="?[a-z0-9._-]+"?$' /etc/os-release || echo "OS version unavailable"
+          for key in kernel/apparmor_restrict_unprivileged_userns kernel/unprivileged_userns_clone user/max_user_namespaces; do
+            if [[ -r "/proc/sys/$key" ]] && read -r value < "/proc/sys/$key" && [[ "$value" =~ ^[0-9]+$ ]]; then
+              echo "$key=$value"
+            else
+              echo "$key unavailable"
             fi
           done
-          if [[ ! -f "$helper" || -L "$helper" || ! -x "$helper" || -w "$helper" ||
-                $(/usr/bin/stat -c '%u:%g:%a' "$helper") != 0:0:4755 ]]; then
-            echo "::error::Expected the runner's root-owned setuid Chrome sandbox helper."
-            exit 1
+          for browser in /opt/google/chrome/chrome /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do
+            if [[ -f "$browser" && -x "$browser" ]]; then
+              echo "$browser executable"
+            else
+              echo "$browser unavailable"
+            fi
+          done
+
+          # Report all rejected conditions before failing. Never export an untrusted path.
+          invalid=0
+          reject() {
+            echo "::error::$1"
+            invalid=1
+          }
+          helper=/opt/google/chrome/chrome-sandbox
+          for path in / /opt /opt/google /opt/google/chrome "$helper"; do
+            if ! metadata=$(/usr/bin/stat -c '%u:%g:%a' "$path"); then
+              reject "$path missing or inaccessible"
+              continue
+            fi
+            IFS=: read -r owner group mode <<< "$metadata"
+            link=no
+            writable=no
+            [[ ! -L "$path" ]] || link=yes
+            [[ ! -w "$path" ]] || writable=yes
+            echo "$path uid=$owner gid=$group mode=$mode symlink=$link writable=$writable"
+            [[ "$link" == no ]] || reject "$path is a symbolic link"
+            [[ "$writable" == no ]] || reject "$path is writable by the runner"
+            [[ "$owner" == 0 ]] || reject "$path is not owned by root"
+            if [[ "$path" == "$helper" ]]; then
+              [[ -f "$path" ]] || reject "$path is not a regular file"
+              [[ -x "$path" ]] || reject "$path is not executable"
+              [[ "$group" == 0 ]] || reject "$path requires group 0"
+              [[ "$mode" == 4755 ]] || reject "$path requires mode 4755"
+            else
+              [[ -d "$path" ]] || reject "$path is not a directory"
+            fi
+          done
+          if options=$(/usr/bin/findmnt -n -o VFS-OPTIONS --target "$helper") && [[ -n "$options" ]]; then
+            nosuid=no
+            noexec=no
+            [[ ",$options," != *,nosuid,* ]] || nosuid=yes
+            [[ ",$options," != *,noexec,* ]] || noexec=yes
+            echo "Helper mount nosuid=$nosuid noexec=$noexec"
+            [[ "$nosuid" == no ]] || reject "Chrome sandbox helper mount has nosuid"
+          else
+            reject "Chrome sandbox helper mount flags unavailable"
           fi
-          if ! options=$(/usr/bin/findmnt -n -o VFS-OPTIONS --target "$helper") ||
-             [[ -z "$options" || ",$options," == *,nosuid,* ]]; then
-            echo "::error::Cannot verify a setuid-capable mount for the Chrome sandbox helper."
-            exit 1
-          fi
+          if (( invalid )); then exit 1; fi
           echo "helper=$helper" >> "$GITHUB_OUTPUT"
 
       - name: Run Playwright Chromium tests
