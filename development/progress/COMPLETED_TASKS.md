@@ -216,7 +216,17 @@ The owner ran `corepack pnpm test:e2e --list` and found seven tests in two files
 - [x] Codex discovered seven Chromium tests in two files with `CI=true`. The workspace sandbox denied loopback listeners (`EPERM`). With loopback permitted and Chromium sandboxing enabled, all seven passed headlessly on one worker in 25.9 seconds using the existing local browser. Temporary output paths preserved the owner's report. The fixture used synthetic readiness.
 - [x] Codex checked workflow YAML, Bash syntax, unchanged action pins and prior gates, formatting, lint and cached type checks. Local collection selected the HTML report and traces from the listener failure. Raw fallback, missing output, file exclusions and simulated job summaries were checked locally.
 
-Owner review and [hosted Phase 2.11 verification](PENDING_TASKS.md#ci-follow-up) remain pending.
+### First hosted pull request run
+
+The owner verified the `pull_request` trigger targeting `main` in [run 51693485862, job 159797370906](https://github.com/rahat6713/mediaforge-ai/actions/runs/51693485862/job/159797370906) on Ubuntu 24.04. The run failed after 1m 26s. Node/Jest, security regressions, coverage completeness, Jest artifact upload and Chromium provisioning succeeded.
+
+Playwright discovered seven cases and reported zero passed and seven failed (four integration, three intercepted) in an eight-second step with exit code 1. Multiple logs showed `Chromium sandboxing failed!` and `No usable sandbox!` during launch of `/home/runner/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` with `SIGABRT`. The evidence identifies a shared launch failure. An AppArmor restriction on user namespaces is plausible but unconfirmed.
+
+Diagnostic collection, upload of `playwright-diagnostics-51693485862-1` and workflow summary generation succeeded. Both artifacts were produced. [Phase 2.11.5 hosted verification](PENDING_TASKS.md#ci-follow-up) remains pending.
+
+### Phase 2.11.5 local sandbox checks
+
+On Ubuntu 22.04, Codex observed managed Chromium 159.0.8154.6 read `CHROME_DEVEL_SANDBOX` at runtime. The system helper matched the bundled helper byte for byte. The [CI permission check](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) accepted the system helper and rejected ten unsafe or missing configurations. With the setting supplied, all seven headless tests passed on one worker in 24.5 seconds. Separate launches with and without the setting reported the namespace sandbox, PID and network namespaces and Seccomp-BPF. The setuid fallback remains unverified.
 
 # Development tooling — C2 implementation
 

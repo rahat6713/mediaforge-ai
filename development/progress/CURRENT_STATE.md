@@ -2,7 +2,7 @@
 
 **Repository:** mediaforge-ai
 
-- **Product** — Phase 2.11 is implemented and locally verified, pending owner review. The [CI workflow](../../.github/workflows/ci.yml) now includes Chromium. Hosted verification of this update is pending. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
+- **Product** — Phase 2.11 remains open after the [first hosted pull request run](COMPLETED_TASKS.md#first-hosted-pull-request-run) failed during Chromium sandbox initialization. Local tests passed. [Phase 2.11.5 hosted verification](PENDING_TASKS.md#ci-follow-up) and owner review are pending. The dashboard still uses demonstration data. Manual assistive-technology testing and the final contrast audit remain pending.
 - **Development tooling** — C1–C5 repository implementation and functional migration to Codex are complete. The [native reviewer](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#mediaforge-reviewer) passed the live smoke test. Live filesystem write prevention remains unverified. Both optional MCP servers are disabled in the [example](../../.codex/config.toml.example).
 - **Next product milestone** — Phase 2.12 — Foundation Verification and Closure is planned and has not started. It requires separate approval. The [roadmap](../../docs/product/ROADMAP.md) continues through Phase 2.12 before Phase 3 — Database Models and Authentication.
 

@@ -22,11 +22,10 @@ Phase 2.12 and later product milestones have not started. Phase 0 approval accep
 
 ## CI follow-up
 
-**Phase 2.11.4** — After the owner pushes the changes, [verify the updated job on GitHub](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github). Check runner provisioning, sandboxed Chromium on Ubuntu 24.04, E2E results, summary, timing, updated Jest coverage and absence of browser artifacts on success. On a genuine E2E failure, confirm job failure, availability of earlier coverage and [diagnostic delivery](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) when files exist.
+**Phase 2.11.5** — The [first pull request run](COMPLETED_TASKS.md#first-hosted-pull-request-run) verified the trigger and failure reporting. On the updated Ubuntu 24.04 job, verify the [system sandbox helper](../../docs/engineering/TESTING_STRATEGY.md#browser-ci) check, sandboxed managed Chromium launch, all seven scenarios, timing, summary, updated Jest coverage and absence of browser diagnostics on success. Phase 2.11 remains open.
 
 [Phase 2.10](COMPLETED_TASKS.md#completed-tasks--phase-2102) is complete. Its remaining follow-ups are non-blocking.
 
-- Confirm the `pull_request` trigger on the next genuine pull request targeting `main`.
 - Confirm `workflow_dispatch` from [GitHub run metadata](../../docs/engineering/DEVELOPMENT_GUIDELINES.md#owner-verification-on-github) when available. The second successful job has no confirmed event type.
 - Consider branch protection after verifying reliable pull request checks and obtaining owner approval.
 - Consider optional per-workspace regression thresholds once the [Jest baseline](../../docs/engineering/TESTING_STRATEGY.md#jest-coverage-baseline) is stable across comparable runs.

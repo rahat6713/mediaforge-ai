@@ -136,9 +136,35 @@ jobs:
         # The chromium channel uses the full browser even when headless.
         run: corepack pnpm exec playwright install --with-deps --no-shell chromium
 
+      - name: Check runner Chrome sandbox helper permissions
+        id: sandbox
+        run: |
+          # Chromium can use the system helper when AppArmor restricts user namespaces.
+          # Never grant setuid or an AppArmor exception to a runner-writable binary.
+          helper=/opt/google/chrome/chrome-sandbox
+          for dir in / /opt /opt/google /opt/google/chrome; do
+            if [[ ! -d "$dir" || -L "$dir" || -w "$dir" || $(/usr/bin/stat -c %u "$dir") != 0 ]]; then
+              echo "::error::Unsafe or missing Chrome sandbox directory: $dir"
+              exit 1
+            fi
+          done
+          if [[ ! -f "$helper" || -L "$helper" || ! -x "$helper" || -w "$helper" ||
+                $(/usr/bin/stat -c '%u:%g:%a' "$helper") != 0:0:4755 ]]; then
+            echo "::error::Expected the runner's root-owned setuid Chrome sandbox helper."
+            exit 1
+          fi
+          if ! options=$(/usr/bin/findmnt -n -o VFS-OPTIONS --target "$helper") ||
+             [[ -z "$options" || ",$options," == *,nosuid,* ]]; then
+            echo "::error::Cannot verify a setuid-capable mount for the Chrome sandbox helper."
+            exit 1
+          fi
+          echo "helper=$helper" >> "$GITHUB_OUTPUT"
+
       - name: Run Playwright Chromium tests
         id: e2e
         timeout-minutes: 5
+        env:
+          CHROME_DEVEL_SANDBOX: ${{ steps.sandbox.outputs.helper }}
         run: corepack pnpm test:e2e
 
       - name: Collect Playwright failure diagnostics
@@ -193,11 +219,14 @@ jobs:
             echo
             echo "### Playwright (chromium)"
             echo "- Browser provisioning — ${{ steps.chromium.outcome }}"
+            echo "- Sandbox helper permissions — ${{ steps.sandbox.outcome }}"
             echo "- Headless E2E — ${{ steps.e2e.outcome }}"
             if [[ "${{ steps.chromium.outcome }}" == skipped ]]; then
               echo "- Earlier validation prevented browser provisioning and execution."
             elif [[ "${{ steps.chromium.outcome }}" == failure ]]; then
               echo "- Browser provisioning failed before test execution."
+            elif [[ "${{ steps.sandbox.outcome }}" == failure ]]; then
+              echo "- Sandbox helper permission check failed before test execution."
             elif [[ "${{ steps.e2e.outcome }}" == failure ]]; then
               echo "- Diagnostic collection — ${{ steps.diagnostics.outcome }}"
               echo "- Diagnostic upload — ${{ steps.browser_upload.outcome }}"

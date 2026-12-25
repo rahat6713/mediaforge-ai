@@ -145,10 +145,10 @@ Investigate the first failed step. Compare runtime pins and manifests with the l
 
 [Phase 2.10.2](../../development/progress/COMPLETED_TASKS.md#completed-tasks--phase-2102) verified push execution, cache restoration and artifact delivery. For future checks, record the event shown in GitHub run metadata. Confirm the default branch is `main`, Actions policy permits the pinned official actions, and hosted minutes, cache and artifact storage fit the account's budget. Check repository visibility, allowances and spending controls before running. No paid integration or deployment is needed.
 
-1. On the next genuine pull request targeting `main`, confirm the `pull_request` event and intended commit. Check the corresponding `push` event on `main` after merge.
+1. The [first hosted pull request run](../../development/progress/COMPLETED_TASKS.md#first-hosted-pull-request-run) confirmed the `pull_request` trigger. Verify the intended commit on subsequent runs and check the corresponding `push` event on `main` after merge.
 2. For a manual run, open **Actions → CI → Run workflow**, select `main` and choose **Run workflow**. Confirm the event is `workflow_dispatch`. Check **Validate monorepo** for Ubuntu, runtime versions, cache hit or miss, frozen installation, all validation steps and fresh Node and Jest tasks. Check cache reuse on a later eligible run with unchanged inputs.
 3. Check the job summary and download the seven-day Jest artifact. Verify all six workspace paths and reports against the [artifact checklist](TESTING_STRATEGY.md#ci-coverage-artifact). Record the run URL, commit, event, job result and artifact inspection. Keep unobserved events or failures open.
-4. For Phase 2.11.4, verify full Chromium provisioning, sandboxed launch, test results, timing and summary on Ubuntu 24.04. Confirm successful runs omit browser artifacts. On an actual E2E failure, check that the job fails, Jest coverage survives and the summary reflects [available diagnostics](TESTING_STRATEGY.md#browser-ci).
+4. For Phase 2.11.5, verify the [sandbox helper check](TESTING_STRATEGY.md#browser-ci), sandboxed Chromium launch, test results, timing and summary on Ubuntu 24.04. Confirm successful runs omit browser artifacts.
 5. Only after reliable hosted checks, consider requiring **Validate monorepo** for `main` under separate owner approval. No branch protection change is part of this workflow.
 
 ## Backend API Foundation
